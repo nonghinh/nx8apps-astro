@@ -1,0 +1,165 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Phone from '../../components/Phone.astro';
+import LiveMenu from '../../components/LiveMenu.astro';
+import Features from '../../components/Features.astro';
+import Templates from '../../components/Templates.astro';
+import Icon from '../../components/Icon.astro';
+import Plans from '../../components/Plans.astro';
+import Faq from '../../components/Faq.astro';
+import Guides from '../../components/Guides.astro';
+import Closing from '../../components/Closing.astro';
+import StoreBadge from '../../components/StoreBadge.astro';
+import BuiltBadge from '../../components/BuiltBadge.astro';
+import women from '../../assets/menu/women.webp';
+import men from '../../assets/menu/men.webp';
+import jewelry from '../../assets/menu/jewelry.webp';
+import lookbook from '../../assets/menu/lookbook.webp';
+import pWomen from '../../assets/mobile/women.webp';
+import pMen from '../../assets/mobile/men.webp';
+import pBlocks from '../../assets/mobile/blocks.webp';
+import { extraMenu as app } from '../../data/apps';
+import { install, SITE } from '../../data/site';
+
+const types = [
+	[men, 'Mega menu', 'A wide panel with columns of links, products and images. Best when you have many categories to show at once.', 'Mega menu with best sellers, a clothing column and four products from a collection', 'men'],
+	[women, 'Tab menu', 'Categories down one side, their content beside them. It keeps a big catalog in one panel.', 'Tab menu with Clothing, Dresses, Shoes, Bags and Accessories down the left side', 'women sun'],
+	[jewelry, 'Dropdown menu', 'The classic list that opens level by level, as deep as you need.', 'Dropdown menu open to a second level of ring types', 'tree mint'],
+	[lookbook, 'Rich content', 'Put an image slider, a countdown, a map or your own HTML inside a panel.', 'Menu panel with an image carousel, a store map, a countdown and products', 'look rosy'],
+] as const;
+const more = [
+	['Badges', 'Mark an item HOT, New or Sale, in your own colors.'],
+	['Sold-out products', 'Hide them from the menu automatically.'],
+	['Breadcrumbs', 'Trails on product and collection pages, built from your menu.'],
+	['Drawer on desktop', 'Tuck the menu behind a button that opens a side panel.'],
+	['Custom CSS and HTML', 'Add your own code to a menu when you want full control.'],
+	['Translations', 'Translate each menu into your store languages.'],
+];
+const schema = [{
+	'@type': 'SoftwareApplication', '@id': `${SITE}${app.path}#app`, name: app.name, url: SITE + app.path,
+	applicationCategory: 'BusinessApplication', operatingSystem: 'Shopify',
+	description: 'Mega menu app for Shopify: mega, tab and dropdown menus, a separate mobile menu, menus per market and click statistics.',
+	image: `${SITE}/og/extra-menu.png`, installUrl: 'https://apps.shopify.com/hyper-menu', publisher: { '@id': `${SITE}/#org` },
+	offers: app.plans.map((p) => ({ '@type': 'Offer', name: p.name, price: p.price, priceCurrency: 'USD' })),
+}];
+---
+
+<Base
+	title="Shopify Mega Menu App, Free Plan | ANG Extra menu"
+	description="Build a Shopify mega menu without code: products and images in the menu, tab and dropdown menus, a separate mobile menu, a menu per market. Free plan."
+	og="extra-menu" crumb={app.name} schema={schema}
+>
+	<section class="hero">
+		<div class="wrap">
+			<p class="id"><Image src={app.icon} alt="" width={36} height={36} densities={[1, 2]} loading="eager" /><b>{app.name}</b></p>
+			<h1>Build a Shopify mega menu <em>without code</em></h1>
+			<p class="lead">Show products, photos and offers right in your navigation, on desktop and on phones.</p>
+			<div class="row">
+				<a class="btn" href={install(app.handle, 'extra-menu-hero')} target="_blank" rel="noopener">Install free</a>
+				<a class="btn line" href="#plans">See the plans</a>
+			</div>
+			<div class="demo" data-scroll-area><div data-scroll="land"><LiveMenu /></div></div>
+			<ul class="pills">
+				<li><Icon name="star" size={16} />{app.rating.toFixed(1)}/5 from {app.count} App Store reviews</li>
+				<li><Icon name="check" size={18} />Free plan with no time limit</li>
+				<li><Icon name="clock" size={18} />14-day trial on paid plans</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="band top0" aria-labelledby="types-h">
+		<div class="wrap">
+			<div class="head"><h2 id="types-h">Four kinds of menu, <em>one header</em></h2><p class="lead">Each item in your header can open a different one.</p></div>
+			<div class="types">
+				{types.map(([src, t, d, alt, id]) => (
+					<article>
+						<div class={`shot ${id}`}><Image src={src} alt={alt} widths={[700, 1100, 1600, 2400]} sizes="(max-width: 700px) 160vw, 1100px" /></div>
+						<h3>{t}</h3><p>{d}</p>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<section class="wrap" aria-labelledby="mob-h">
+		<div class="phonebox sun">
+			<div class="copy">
+				<h2 id="mob-h">Phones get a menu <em>of their own</em></h2>
+				<p class="lead">A desktop mega menu rarely fits a small screen. Give phones their own items, tabs and category photos, and choose panels that slide in or items that open in place.</p>
+				<p class="note">A mobile menu is part of the Free plan. A separate mobile design starts on Premium.</p>
+			</div>
+			<div class="phones">
+				<Phone src={pWomen} alt="Phone menu with Women and Men tabs, search and round category photos" />
+				<Phone src={pMen} alt="Slide-in panel with best-selling products and prices" />
+				<Phone src={pBlocks} alt="Phone menu with a countdown timer and a product slider" />
+			</div>
+		</div>
+	</section>
+
+	<section class="band" aria-labelledby="feat-h">
+		<div class="wrap">
+			<div class="head"><h2 id="feat-h">One editor <em>for all of it</em></h2><p class="lead">Menus per market and click statistics are on the VIP plan, with 60 days of history and CSV export. The statistics shown are sample data.</p></div>
+			<Features />
+		</div>
+	</section>
+
+	<Templates />
+
+	<section class="band wash" aria-labelledby="more-h">
+		<div class="wrap">
+			<div class="head"><h2 id="more-h">The details are <em>covered too</em></h2></div>
+			<dl class="more">{more.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+			<p class="works">Works with Online Store 2.0 themes, PageFly, GemPages, EComposer and Shogun. The app itself comes in English, Japanese, German, Simplified Chinese, Spanish, Italian, Dutch and Vietnamese.</p>
+			<div class="badges"><StoreBadge href={install(app.handle, 'extra-menu')} name={app.name} /><BuiltBadge /></div>
+		</div>
+	</section>
+
+	<section class="band" id="plans" aria-labelledby="plans-h">
+		<div class="wrap"><div class="head"><h2 id="plans-h">Plans and prices</h2></div><Plans app={app} campaign="extra-menu-plans" /></div>
+	</section>
+	<section class="band wash"><div class="wrap"><Faq items={app.faq} /></div></section>
+	<section class="band" aria-labelledby="g-h">
+		<div class="wrap"><div class="head"><h2 id="g-h">Start with a guide</h2></div><Guides app={app} /></div>
+	</section>
+	<Closing only={app} campaign="extra-menu-closing" />
+</Base>
+
+<style>
+	.hero { --top: clamp(36px, 4vw, 60px); padding: 0 0 clamp(64px, 7vw, 104px); background: radial-gradient(60% 520px at 50% 0, #ece5ff, transparent), #fff; }
+	.hero > .wrap { display: grid; justify-items: center; text-align: center; gap: 22px; }
+	.id { display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
+	.id img { border-radius: 99px; }
+	.id b { color: var(--ink); font-weight: 640; }
+	h1 { max-width: 12em; }
+	.demo { width: 100%; margin: clamp(20px, 3vw, 40px) 0 8px; text-align: left; }
+	.top0 { padding-top: 0; }
+	.types { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 20px; }
+	.shot { background: var(--tint); box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--r); padding: 6% 0 0 6%; aspect-ratio: 1.55; overflow: hidden; margin-bottom: 18px; }
+	/* Zoomed in, so the part that makes each type different can be read. */
+	.shot :global(img) { width: 178%; max-width: none; }
+	.shot.women :global(img) { width: 165%; }
+	.shot.tree { padding-left: 0; }
+	.shot.tree :global(img) { width: 215%; margin-left: -76%; }
+	.shot.look :global(img) { width: 150%; }
+	.types p { max-width: 54ch; }
+	.types h3 { font-size: 24px; letter-spacing: -0.03em; margin-bottom: 4px; }
+	
+	dt { color: var(--ink); font-weight: 680; font-size: 18px; letter-spacing: -0.02em; }
+	.phonebox { background: var(--tint); border-radius: clamp(24px, 3vw, 40px); box-shadow: inset 0 0 0 1px var(--edge); padding: clamp(28px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px 64px; align-items: center; }
+	.copy { display: grid; gap: 18px; }
+	.phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.4vw, 20px); align-items: start; }
+	.phones > :global(:nth-child(2)) { margin-top: 36px; }
+	.more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; }
+	dd { font-size: 15px; line-height: 1.55; max-width: 38ch; }
+	.works { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--edge); font-size: 15px; max-width: none; }
+	.badges { display: flex; flex-wrap: wrap; margin-bottom: -24px; }
+	@media (max-width: 960px) { .phonebox { grid-template-columns: 1fr; } .more { grid-template-columns: 1fr 1fr; } }
+	@media (max-width: 700px) {
+		.types { grid-template-columns: 1fr; }
+		.phones { grid-template-columns: repeat(3, 56vw); overflow-x: auto; margin-inline: calc(clamp(28px, 5vw, 72px) * -1); padding: 0 clamp(28px, 5vw, 72px) 20px; scroll-snap-type: x proximity; }
+		.phones > :global(*) { scroll-snap-align: center; }
+		.phones > :global(:nth-child(2)) { margin-top: 0; }
+	}
+	@media (max-width: 480px) { .more { grid-template-columns: 1fr; gap: 22px; } }
+</style>

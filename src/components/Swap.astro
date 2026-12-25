@@ -1,0 +1,33 @@
+---
+// A picture with a switch: the same menu in two or more versions.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { label: string; items: { name: string; src: ImageMetadata; alt: string }[]; sizes: string }
+const { label, items, sizes } = Astro.props;
+---
+
+<swap-pic>
+	<div class="seg" role="group" aria-label={label}>{items.map((it, i) => <button type="button" aria-pressed={i ? 'false' : 'true'}>{it.name}</button>)}</div>
+	<div class="pics">{items.map((it, i) => <Image class={i ? '' : 'on'} src={it.src} alt={it.alt} widths={[600, 900, 1400, 1800]} sizes={sizes} />)}</div>
+</swap-pic>
+
+<style>
+	swap-pic { display: grid; gap: 20px; height: 100%; grid-template-rows: auto 1fr; justify-items: start; }
+	/* Larger than the card, so the menu can be read: it runs off the right edge. */
+	.pics { display: grid; width: 158%; align-items: start; filter: drop-shadow(0 14px 24px rgb(38 18 88 / 0.16)); }
+	.pics > :global(img) { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity 0.25s; }
+	.pics > :global(img.on) { opacity: 1; }
+</style>
+
+<script>
+	customElements.define('swap-pic', class extends HTMLElement {
+		connectedCallback() {
+			const pics = this.querySelectorAll('img');
+			const buttons = this.querySelectorAll('button');
+			buttons.forEach((b, i) => b.addEventListener('click', () => {
+				buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+				pics.forEach((p, n) => p.classList.toggle('on', n === i));
+			}));
+		}
+	});
+</script>

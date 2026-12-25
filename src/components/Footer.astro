@@ -1,0 +1,51 @@
+---
+import Logo from './Logo.astro';
+import { apps } from '../data/apps';
+import { DEVELOPER, EMAIL, START_STORE, SUPPORT } from '../data/site';
+---
+
+<footer>
+	<div class="wrap">
+		<div class="grid">
+			<div class="about">
+				<Logo />
+				<p>We make two Shopify apps: one for menus, one for photo galleries.</p>
+			</div>
+			<nav aria-label="Apps">
+				<h2>Apps</h2>
+				{apps.map((a) => <a href={a.path}>{a.name}</a>)}
+				<a href={DEVELOPER} target="_blank" rel="noopener">Nx8Apps on the App Store</a>
+			</nav>
+			<nav aria-label="Help">
+				<h2>Help</h2>
+				<a href="/documentation">All guides</a>
+				{apps.map((a) => <a href={a.docs}>{a.name} docs</a>)}
+				<a href={`mailto:${SUPPORT}`}>{SUPPORT}</a>
+			</nav>
+			<nav aria-label="Company">
+				<h2>Company</h2>
+				<a href="/partners">Partners</a>
+				<a href="/contact">Contact</a>
+				<a href="/privacy-policy">Privacy policy</a>
+				<a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+			</nav>
+		</div>
+		<div class="end">
+			<p>© {new Date().getFullYear()} Nx8Apps. Shopify is a trademark of Shopify Inc.</p>
+			<a href={START_STORE} target="_blank" rel="noopener sponsored">No store yet? Start one on Shopify</a>
+		</div>
+	</div>
+</footer>
+
+<style>
+	footer { border-top: 1px solid var(--line); padding-block: clamp(48px, 5vw, 72px) 32px; font-size: 15px; }
+	.grid { display: grid; grid-template-columns: 1.6fr 1fr 1.1fr 1fr; gap: 40px 32px; }
+	.about { color: var(--ink); display: grid; gap: 16px; align-content: start; }
+	.about p { color: var(--body); max-width: 32ch; }
+	h2 { font: 550 15px/1.4 var(--sans); letter-spacing: 0; margin-bottom: 8px; }
+	nav a { display: flex; align-items: center; min-height: 34px; text-decoration: none; overflow-wrap: anywhere; }
+	a:hover { color: var(--ink); }
+	.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: 48px; font-size: 14px; }
+	@media (max-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+	@media (max-width: 480px) { nav a { min-height: 44px; } }
+</style>

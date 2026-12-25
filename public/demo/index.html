@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAISON sample store</title>
+<meta name="robots" content="noindex">
+<style>@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"Playfair Display";src:url(fonts/playfair.woff2) format("woff2");font-weight:400 900;font-display:swap}</style>
+<script>
+  // Query params drive every scenario the video needs:
+  //   market=<id> locale=fr tags=VIP page=product now=<ms> set=key:value,key:value r=<res folder>
+  //   m=1 (mobile layout) open=1 (mobile drawer open) p=1 (menu only, transparent page)
+  const q = new URLSearchParams(location.search);
+  if (!q.get('now')) q.set('now', Date.UTC(2026, 10, 27, 21, 22, 40));
+  // Product pages don't exist here: answer the menu's price lookups without a request.
+  const realFetch = window.fetch;
+  window.fetch = (u, o) => /products\/[^/]+\.js/.test(String(u)) ? Promise.resolve(new Response('', {status: 404})) : realFetch(u, o);
+  if (q.get('now')) {
+    const RD = Date, off = +q.get('now') - RD.now();
+    window.Date = class extends RD { constructor(...a) { if (a.length === 0) super(RD.now() + off); else super(...a); } static now() { return RD.now() + off; } };
+  }
+  var Shopify = {shop: 'extra-menu.myshopify.com', routes: {root: '/'}, locale: q.get('locale') || 'en', currency: {active: 'USD'}};
+  var meta = {page: {pageType: q.get('page') || 'home', resourceId: q.get('page') === 'product' ? 777 : null}};
+  const H2M_MARKET_ID = q.get('market') || '';
+  const H2M_APP_IS_URL = "h2m-app.js";
+  const H2M_BREADCRUMB_URL = "h2m-breadcrumbs.js";
+  const NX8_HM_CURRENCY_FORMAT = q.get('locale') === 'fr' ? "{{amount_with_comma_separator}} €" : "${{amount}}";
+  const NX8_HM_LINKS = [];
+  window.nx8HmCurrencyFormat = NX8_HM_CURRENCY_FORMAT;
+  window.nx8HmLinks = NX8_HM_LINKS;
+  window.H2M_CUSTOMER_TAGS = q.get('tags') || "";
+  window.H2M_PRIMARY_LOCALE = "en";
+  window.H2M_MOBILE_VERSION = "";
+  window.H2M_LIVE_MENU_ID = "";
+  const H2M_ADDED_FONT = 1;
+  const H2M_SHOP_DOMAIN = "extra-menu.myshopify.com";
+  window.H2M_MENU_DESKTOP_ID = "";
+  const H2M_MENU_MOBILE_ID = "";
+  const H2M_MENU_VERSION = "1";
+  const H2M_APP_VERSION = 2;
+  window.H2M_USE_APP_PROXY = 0;
+  window.H2M_RESOURCE_URL = new URL((q.get('m') ? 'resM' : 'res') + '/', location.href).href;
+</script>
+<link rel="stylesheet" href="app-v2.css">
+<link rel="stylesheet" href="h2m-app.css">
+<link rel="stylesheet" href="carousel-v2.css">
+<link rel="stylesheet" href="countdown.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#f4efe9;font-family:Inter,system-ui,sans-serif;color:#17130f;-webkit-font-smoothing:antialiased}
+  .announce{background:#17130f;color:#f4efe8;font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-align:center;padding:11px 0}
+  header{position:relative;z-index:3;background:#fff;border-bottom:1px solid #ece7e1}
+  .header-inner{max-width:1600px;margin:0 auto;display:flex;align-items:center;padding:0 44px;gap:20px}
+  .logo{font-family:'Playfair Display',serif;font-size:27px;font-weight:600;letter-spacing:.22em;flex:0 0 190px}
+  .icons{display:flex;justify-content:flex-end;gap:22px;flex:0 0 190px;align-items:center}
+  .icons svg{width:21px;height:21px;stroke:#17130f;fill:none;stroke-width:1.6}
+  .who{font-size:12px;color:#6b6157;display:none;align-items:center;gap:6px;white-space:nowrap}
+  .who b{color:#b08940;font-weight:600}
+  .loc{font-size:12px;color:#6b6157;white-space:nowrap}
+  nav.header__inline-menu{flex:1 1 auto;min-width:0;display:flex;justify-content:center}
+  nav.header__inline-menu > ul{list-style:none;display:flex;gap:30px;margin:0;padding:0}
+  nav.header__inline-menu > ul a{color:#17130f;text-decoration:none;font-size:15px;display:block;padding:24px 0}
+  .burger{display:none}
+  .menu-drawer{display:none}
+  .menu-drawer__navigation{display:none}
+  .hero{display:grid;grid-template-columns:1fr 1.22fr;gap:56px;height:590px;padding:44px 56px 0 110px}
+  .hero .copy{padding-top:96px}
+  .eyebrow{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#8a7a68}
+  .hero h1{font-family:'Playfair Display',serif;font-weight:500;font-size:78px;line-height:1.02;margin:22px 0 24px}
+  .hero p{font-size:18px;line-height:1.6;color:#5c5249;max-width:430px;margin:0 0 34px}
+  .btn{display:inline-block;background:#17130f;color:#fff;padding:17px 34px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;border-radius:2px}
+  .btn.ghost{background:transparent;color:#17130f;box-shadow:inset 0 0 0 1px #17130f;margin-left:12px}
+  .pics{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:1fr 1fr;gap:16px;height:546px}
+  .pics div{background-size:cover;background-position:center;border-radius:6px;position:relative;overflow:hidden}
+  .pics .a{grid-row:span 2;background-image:url(img/hero1.webp)} .pics .b{background-image:url(img/hero2.webp)} .pics .c{background-image:url(img/hero3.webp)}
+  .pics span{position:absolute;left:18px;bottom:16px;color:#fff;font-size:12px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+  .usp{display:flex;justify-content:center;gap:64px;padding:34px 0 0;font-size:13px;color:#6b6157;letter-spacing:.04em}
+  .usp b{color:#17130f;font-weight:600}
+  .arrivals{padding:44px 56px 0 110px}
+  .arrivals .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:22px}
+  .arrivals h2{font-family:'Playfair Display',serif;font-weight:500;font-size:36px;margin:0}
+  .arrivals .all{font-size:13px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid #17130f;padding-bottom:3px}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+  .card .im{aspect-ratio:3/4;background-size:cover;background-position:center;border-radius:6px;position:relative}
+  .card .im i{position:absolute;left:10px;top:10px;font-style:normal;background:#fff;font-size:11px;letter-spacing:.1em;padding:4px 8px;border-radius:3px}
+  .card .t{font-size:15px;margin-top:12px} .card .pr{font-size:15px;color:#6b6157;margin-top:4px}
+  /* theme mode: the free theme's own text menu instead of the app */
+  body.theme .header-inner{height:64px}
+  body.theme nav.header__inline-menu > ul{gap:6px}
+  body.theme nav.header__inline-menu > ul > li{position:relative}
+  body.theme nav.header__inline-menu > ul > li > span{display:flex;align-items:center;gap:6px;padding:10px 12px;font-size:14px;color:rgba(23,19,15,.75)}
+  body.theme nav.header__inline-menu > ul > li.open > span{color:#17130f;text-decoration:underline;text-underline-offset:4px}
+  body.theme nav svg.c{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2}
+  body.theme .dd{position:absolute;left:0;top:calc(100% + 13px);background:#fff;border:1px solid rgba(23,19,15,.1);min-width:210px;padding:14px 0;display:none}
+  body.theme .open .dd{display:block}
+  body.theme .dd a{display:block;padding:7px 22px;font-size:14px;color:rgba(23,19,15,.75)}
+  /* polish on top of the app's own styles (merchants can add custom CSS too) */
+  .h2m-menu-nav .h2m-block--title, .h2m-menu-nav .h2m-item-heading{font-size:11px!important;letter-spacing:.14em;text-transform:uppercase;color:#8a7a68!important;font-weight:600!important}
+  .h2m-caro-prod-price .h2m-price--sale{color:#17130f!important}
+  .h2m-caro-prod-price .h2m-price--regular + .h2m-price--sale{color:#be2c26!important}
+  .h2m-caro-prod-price .h2m-price--regular{color:#9a918a!important}
+  .h2m-cf-block input, .h2m-cf-block textarea, .h2m-cf-block button{font-family:Inter,sans-serif!important;font-size:14px!important}
+  .h2m-cf-block .h2m-form-control{padding:12px 14px!important;border:1px solid #e9e2d9!important}
+  .h2m-cf-block .h2m-btn-cf-submit{padding:12px 22px!important;font-weight:600}
+  /* menu-only page for transparent crops */
+  body.pv{background:transparent;padding:22px 30px 60px}
+  body.pv .announce, body.pv .hero, body.pv .usp, body.pv .arrivals{display:none}
+  body.pv header{border:0;border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+  /* floating rounded panel below the rounded bar (modern look for the close-ups) */
+  body.pv .h2m-menu-nav > li > .h2m-submenu-pos--full_width{margin-top:12px}
+  body:not(.pv):not(.m) .h2m-menu-nav > li > .h2m-submenu-pos--full_width{margin-top:10px}
+  body:not(.pv):not(.m) .h2m-menu-nav > li > .h2m-submenu-pos--full_width:not(.h2m-tree-menu){left:18px!important;width:calc(100% - 36px)!important}
+  body:not(.pv):not(.m) .h2m-menu-nav > li > .h2m-submenu-pos--full_width::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px}
+  body.pv .h2m-menu-nav > li > .h2m-submenu-pos--full_width::before{content:'';position:absolute;left:0;right:0;top:-14px;height:14px}
+  body.pv.bare .logo, body.pv.bare .icons{display:none}
+  body.ed{background:transparent;padding:14px 0 0}   /* room above the bar for a main item's badge, on the checker */ html:has(body.ed){background:transparent}
+  body.ed .announce, body.ed .hero, body.ed .usp, body.ed .arrivals, body.ed .logo, body.ed .icons{display:none}
+  body.ed header{border:0;border-bottom:1px solid #ece7e1}
+  body.ed .header-inner{padding:0 24px}
+  body.ed nav.header__inline-menu{justify-content:flex-start}
+  body.ed .h2m-menu-nav > li > .h2m-submenu-pos--full_width{margin-top:0!important;left:0!important;width:100%!important}
+  body.tight .logo{flex-basis:150px} body.tight .icons{flex-basis:110px} body.tight .header-inner{padding:0 30px}
+  body.m .h2m-search-bar, body.m .h2m-search-bar form, body.m .h2m-search-box, body.m .h2m-search-input{width:100%}
+  body.m .h2m-search-input{border-radius:99px!important}
+  /* mobile */
+  body.m .header-inner{padding:0 18px;height:64px;justify-content:space-between}
+  body.m .logo{flex:none;font-size:22px} body.m .icons{flex:none;gap:18px}
+  body.m nav.header__inline-menu{display:none}
+  body.m .burger{display:block;width:24px;height:24px}
+  body.m .menu-drawer{position:fixed;inset:0;z-index:5;background:#fff;overflow:auto}
+  body.m.open .menu-drawer{display:block}
+  body.m .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:64px;border-bottom:1px solid #eee}
+  body.m .menu-drawer__navigation{display:block}
+  body.m .menu-drawer__navigation > ul{list-style:none;margin:0;padding:0}
+  body.m .hero{display:block;height:auto;padding:0}
+  body.m .hero .copy{padding:40px 22px 26px}
+  body.m .hero h1{font-size:46px}
+  body.m .hero p{font-size:16px}
+  body.m .btn.ghost{display:none}
+  body.m .pics{padding:0 22px 30px;gap:12px;height:360px}
+  body.m .usp, body.m .arrivals{display:none}
+</style>
+</head>
+<body>
+<div class="announce">Free shipping on orders over $75</div>
+<header>
+  <div class="header-inner">
+    <svg class="burger" viewBox="0 0 24 24" fill="none" stroke="#17130f" stroke-width="1.7"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    <div class="logo">MAISON</div>
+    <nav class="header__inline-menu">
+      <ul class="list-menu list-menu--inline">
+        <li><a href="#">Home</a></li><li><a href="#">Catalog</a></li><li><a href="#">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="icons">
+      <span class="who" id="who"></span>
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+    </div>
+  </div>
+</header>
+<div class="menu-drawer">
+  <div class="drawer-head"><div class="logo">MAISON</div>
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#17130f" stroke-width="1.7"><path d="M5 5l14 14M19 5 5 19"/></svg></div>
+  <div class="menu-drawer__navigation"><ul class="list-menu menu-drawer__menu"><li><a href="#">Home</a></li></ul></div>
+</div>
+<section class="hero">
+  <div class="copy">
+    <div class="eyebrow">Autumn / Winter 2026</div>
+    <h1>The new<br>season edit</h1>
+    <p>Layered knits, tailored outerwear and everyday essentials, made to last.</p>
+    <span class="btn">Shop women</span><span class="btn ghost">Shop men</span>
+  </div>
+  <div class="pics"><div class="a"><span>Knitwear</span></div><div class="b"><span>Essentials</span></div><div class="c"><span>Outerwear</span></div></div>
+</section>
+<div class="usp"><span><b>Free shipping</b> over $75</span><span><b>30-day</b> returns</span><span><b>Carbon-neutral</b> delivery</span><span><b>Gift wrapping</b> at checkout</span></div>
+<section class="arrivals">
+  <div class="head"><h2>New arrivals</h2><span class="all">View all</span></div>
+  <div class="grid"><div class="card"><div class="im" style="background-image:url(img/arr1.webp)"><i>New</i></div><div class="t">Wool Wrap Coat</div><div class="pr">$189.00</div></div><div class="card"><div class="im" style="background-image:url(img/arr2.webp)"></div><div class="t">Cropped Denim Jacket</div><div class="pr">$98.00</div></div><div class="card"><div class="im" style="background-image:url(img/arr3.webp)"></div><div class="t">Striped Silk Blouse</div><div class="pr">$72.00</div></div><div class="card"><div class="im" style="background-image:url(img/arr4.webp)"><i>Bestseller</i></div><div class="t">Leather Shoulder Bag</div><div class="pr">$145.00</div></div><div class="card"><div class="im" style="background-image:url(img/arr5.webp)"></div><div class="t">Fall Field Jacket</div><div class="pr">$156.00</div></div></div>
+</section>
+<template id="h2mCpData"></template>
+<script>
+  if (q.get('m')) document.body.classList.add('m');
+  if (q.get('open')) document.body.classList.add('open');
+  if (q.get('p')) { document.body.classList.add('pv'); document.documentElement.style.background = 'transparent'; }
+  if (q.get('bare')) document.body.classList.add('bare');
+  if (q.get('ed')) document.body.classList.add('ed');         // as in the editor's preview: menu bar only, panel flush below it
+  if (q.get('tight')) document.body.classList.add('tight');   // narrower logo/icons so 9 main items fit one row
+  const THEME = !!q.get('theme');
+  if (THEME) {
+    document.body.classList.add('theme');
+    const c = '<svg class="c" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg>';
+    document.querySelector('nav.header__inline-menu > ul').innerHTML = ['New In', ['Women', 'Coats &amp; jackets,Knitwear,Dresses,Shirts &amp; blouses,Trousers,Shoes,Bags'], ['Men'], ['Jewelry'], 'Lookbook', 'Help', 'Sale']
+      .map(i => typeof i === 'string' ? `<li><span>${i}</span></li>` : `<li id="tm-${i[0]}"${q.get('theme') === 'open' && i[1] ? ' class="open"' : ''}><span>${i[0]} ${c}</span>${i[1] ? '<div class="dd">' + i[1].split(',').map(x => '<a>' + x + '</a>').join('') + '</div>' : ''}</li>`).join('');
+  }
+  if (q.get('tags') && !q.get('nowho')) { const w = document.getElementById('who'); w.style.display = 'flex'; w.innerHTML = 'Hi Emma · <b>' + q.get('tags') + '</b>'; }
+  document.write('<script src="' + (q.get('data') ? 'data-' + q.get('data') + '.js' : 'data.js') + '"><\/script>');
+</script>
+<script>
+  // optional settings overrides, e.g. set=menu_animation:zoom_in
+  (q.get('set') || '').split(',').filter(Boolean).forEach(kv => { const [k, v] = kv.split(':'); NX8_HM_DATA.settings[k] = v === 'true' ? true : v === 'false' ? false : v; });
+  // editor scene states: move=Sale:1 puts a main item at another position, drop=Featured removes a New In column
+  if (q.get('move')) { const [n, i] = q.get('move').split(':'); const m = NX8_HM_DATA.menus; const k = m.findIndex(x => x.title === n); m.splice(+i, 0, m.splice(k, 1)[0]); }
+  if (q.get('st')) tourApply(q.get('st'));   // new-editor tour states (build-tour-menu.cjs)
+  if (q.get('drop')) { const ni = NX8_HM_DATA.menus[0]; ni.items = ni.items.filter(c => c.title !== q.get('drop')); }
+</script>
+<script>
+  // collection products the theme embed would print (snippets/h2m-cp-data.liquid)
+  if (!THEME) fetch('cp-data.json').then(r => r.json()).then(cp => {
+    const t = document.getElementById('h2mCpData');
+    t.innerHTML = Object.entries(cp).map(([h, list]) => `<div class="h2m-cp-handle" data-collection="${h}">` +
+      list.map(p => `<div class="h2m-cp-item" data-id="${p.id}" data-handle="${p.handle}" data-image="${p.image}" data-price="${p.price}" data-price-regular="${p.compare_at_price || ''}" data-price-with-currency="$${p.price}" data-price-regular-with-currency="${p.compare_at_price ? '$' + p.compare_at_price : ''}" data-product-available="true">${p.title}</div>`).join('') + '</div>').join('');
+    const s = document.createElement('script'); s.src = 'app-v2.js'; document.body.appendChild(s);
+  });
+</script>
+<script src="countdown.js" defer></script>
+<script src="masonry.js" defer></script>
+<script src="carousel-v2.js" defer></script>
+<script>
+  // Nothing in the sample leads anywhere.
+  document.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); }, true);
+  document.addEventListener('submit', e => e.preventDefault(), true);
+  // What the page around this frame can do with the menu.
+  const items = () => [...document.querySelectorAll('.h2m-menu-nav > li.h2m-main-menu-item')].filter(li => li.offsetWidth);
+  const find = name => items().find(li => li.querySelector('.h2m-menu-title')?.textContent.trim() === name);
+  const fire = (el, type) => el.dispatchEvent(new PointerEvent(type, {bubbles: true, cancelable: true, pointerType: 'mouse', view: window}));
+  window.demo = {
+    ready: () => items().length > 4,
+    open(name) { const li = find(name); if (li) fire(li.querySelector('.h2m-menu-title'), 'pointerover'); return !!li; },
+    spot(name) { const r = find(name)?.querySelector('.h2m-menu-title').getBoundingClientRect(); return r && {x: r.x + r.width * .6, y: r.y + r.height * .7}; },
+    active: () => document.querySelector('.h2m-menu-nav > li.h2m-menu-active .h2m-menu-title')?.textContent.trim() || '',
+  };
+</script>
+</body>
+</html>

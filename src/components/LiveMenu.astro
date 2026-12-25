@@ -1,0 +1,147 @@
+---
+// ANG Extra menu itself, running on a sample store in /demo. A picture of the same
+// view shows first; the live store takes its place once the page has settled.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import desktop from '../assets/demo/desktop.webp';
+import mobile from '../assets/demo/mobile.webp';
+const kinds = [['New In', 'Mega menu', 'columns'], ['Women', 'Tabs', 'tabs'], ['Men', 'Product lists', 'list'], ['Jewelry', 'Dropdown', 'tree'], ['Lookbook', 'Rich content', 'blocks']] as const;
+---
+
+<live-menu class="stage">
+	<div class="ctl">
+		<div class="seg" role="group" aria-label="Open a menu on the sample store">
+			{kinds.map(([item, label, icon], i) => <button type="button" data-item={item} aria-pressed={i === 0 ? 'true' : 'false'}><Icon name={icon} size={18} />{label}</button>)}
+		</div>
+		<p class="live">The real app, live. Hover the menu.</p>
+	</div>
+	<div class="win">
+		<div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>your-store.com</span></div>
+		<div class="view" data-src="/demo/index.html?data=listing">
+			<Image src={desktop} alt="A fashion store with its New In mega menu open: links, four products with prices and a featured photo" widths={[800, 1240, 1700, 2480]} sizes="(max-width: 1320px) 94vw, 1240px" loading="eager" fetchpriority="high" quality={82} />
+			<svg class="cur" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 2.5l14.5 11-6.6.9-3.6 5.9z" fill="#0e0d13" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
+		</div>
+	</div>
+	<div class="hand">
+		<div class="view" data-src="/demo/index.html?data=listing-mb&m=1&open=1">
+			<Image src={mobile} alt="The store’s phone menu: Women and Men tabs, search, round category photos and links" widths={[320, 640, 780]} sizes="300px" loading="eager" quality={82} />
+		</div>
+	</div>
+	<p class="tip"><span class="live">The real app, live. Tap around.</span></p>
+</live-menu>
+
+<style>
+	live-menu { display: block; }
+	.ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: clamp(12px, 1.4vw, 20px); }
+	.ctl p { padding-right: 8px; }
+	.win { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: var(--lift); }
+	.chrome { height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 16px; border-bottom: 1px solid var(--line); position: relative; }
+	.chrome i { width: 11px; height: 11px; border-radius: 50%; background: #dedbe4; }
+	.chrome span { position: absolute; left: 50%; translate: -50%; font-size: 13px; color: #75717f; }
+	.view { position: relative; overflow: hidden; aspect-ratio: 1360 / 800; background: #f4efe9; }
+	.view > :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+	.view :global(iframe) { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity 0.25s; }
+	.view :global(iframe.on) { opacity: 1; }
+	.cur { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; pointer-events: none; transition: transform 0.75s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.25s; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25)); }
+	.cur.on { opacity: 1; }
+	.hand, .tip { display: none; }
+	@media (max-width: 1080px) { .ctl { justify-content: center; } .ctl p { display: none; } }
+	@media (max-width: 700px) {
+		live-menu { padding: 28px 12px 22px; }
+		.ctl, .win { display: none; }
+		.hand { display: block; width: min(290px, 100%); margin-inline: auto; padding: 9px; border-radius: 48px; background: var(--ink); box-shadow: 0 0 0 1px #3b3846 inset, 0 40px 70px -30px rgb(14 13 19 / 0.45); }
+		.hand .view { aspect-ratio: 390 / 800; border-radius: 39px; background: #fff; }
+		.tip { display: block; text-align: center; margin-top: 18px; }
+	}
+</style>
+
+<script>
+	interface Demo { ready(): boolean; open(name: string): boolean; spot(name: string): { x: number; y: number } | undefined; active(): string }
+	const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+	class LiveMenu extends HTMLElement {
+		connectedCallback() {
+			const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-item]')];
+			const small = matchMedia('(max-width: 700px)');
+			const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const cursor = this.querySelector<SVGElement>('.cur')!;
+			let demo: Demo | undefined;
+			let started = false;
+			let hands = false; // the visitor has taken over
+			let wanted = '';
+			let seen = false;
+
+			const press = (name: string) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.item === name)));
+			const takeOver = () => { hands = true; cursor.classList.remove('on'); };
+
+			const start = async () => {
+				if (started) return;
+				started = true;
+				const phone = small.matches;
+				const view = this.querySelector<HTMLElement>(phone ? '.hand .view' : '.win .view')!;
+				const width = phone ? 390 : 1360;
+				const frame = document.createElement('iframe');
+				frame.title = 'Sample store with a live menu';
+				frame.tabIndex = -1;
+				frame.style.cssText = `width:${width}px;height:800px`;
+				const fit = () => (frame.style.transform = `scale(${view.clientWidth / width})`);
+				new ResizeObserver(fit).observe(view);
+				frame.src = view.dataset.src!;
+				view.append(frame);
+				await new Promise((r) => frame.addEventListener('load', r, { once: true }));
+				const win = frame.contentWindow as unknown as { demo: Demo };
+				for (let i = 0; i < 60 && !(phone ? frame.contentDocument!.querySelector('.h2m-menu__mobile') : win.demo?.ready()); i++) await wait(100);
+				if (phone) { await wait(500); frame.classList.add('on'); return; }
+				if (!win.demo?.ready()) return; // keep the picture
+				demo = win.demo;
+				demo.open(wanted || 'New In');
+				await wait(700);
+				frame.classList.add('on');
+				view.addEventListener('pointerenter', takeOver);
+				frame.contentDocument!.addEventListener('pointerover', () => setTimeout(() => demo!.active() && press(demo!.active()), 60));
+				if (!calm && !hands && matchMedia('(hover: hover)').matches && !view.matches(':hover')) tour(view, width);
+			};
+
+			// Shows each kind of menu once, then stops. Any hover or click ends it.
+			const tour = async (view: HTMLElement, width: number) => {
+				const go = async (name: string, hold: number) => {
+					while (!hands && (!seen || document.hidden)) await wait(300);
+					if (hands) return;
+					const s = demo!.spot(name)!;
+					const k = view.clientWidth / width;
+					cursor.style.transform = `translate(${s.x * k}px, ${s.y * k}px)`;
+					cursor.classList.add('on');
+					await wait(700);
+					if (hands) return;
+					demo!.open(name);
+					press(name);
+					await wait(hold);
+				};
+				await wait(1200);
+				for (const b of [...buttons.slice(1), buttons[0]]) await go(b.dataset.item!, 2400);
+				cursor.classList.remove('on');
+			};
+
+			buttons.forEach((b) => b.addEventListener('click', () => {
+				takeOver();
+				wanted = b.dataset.item!;
+				press(wanted);
+				if (demo) demo.open(wanted);
+				else start();
+			}));
+			const settle = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 3000 }) : start()), 900);
+			new IntersectionObserver(([e]) => {
+				seen = e.isIntersecting;
+				if (!seen || started) return;
+				// On phones the picture is enough until someone scrolls or touches: it saves over 1 MB.
+				if (small.matches) {
+					for (const type of ['touchstart', 'scroll']) addEventListener(type, start, { once: true, passive: true });
+					return;
+				}
+				if (document.readyState === 'complete') settle();
+				else addEventListener('load', settle, { once: true });
+			}, { threshold: 0.2 }).observe(this);
+		}
+	}
+	customElements.define('live-menu', LiveMenu);
+</script>

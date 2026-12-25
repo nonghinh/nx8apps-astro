@@ -1,0 +1,267 @@
+---
+// A working sample of what ANG Photo Gallery puts on a store: layouts, filters and product tags.
+import { Image } from 'astro:assets';
+import beige from '../assets/gallery/beige-editorial.jpg';
+import denim from '../assets/gallery/denim-woman.jpg';
+import street from '../assets/gallery/camel-street.jpg';
+import knit from '../assets/gallery/knit-trio.jpg';
+import red from '../assets/gallery/red-blazer.jpg';
+import camel from '../assets/gallery/man-camel.jpg';
+import trucker from '../assets/gallery/trucker.jpg';
+import bomber from '../assets/gallery/rust-bomber.jpg';
+import two from '../assets/gallery/two-women.jpg';
+import woods from '../assets/gallery/coat-woods.jpg';
+
+const photos = [
+	{ src: beige, alt: 'Woman in a long beige coat and hat by a white bridge', cat: 'coats', tags: [{ x: 58, y: 62, name: 'Beige trench coat', price: '$210' }] },
+	{ src: denim, alt: 'Woman in a light denim jacket against a blue sky', cat: 'denim', tags: [{ x: 66, y: 48, name: 'Light denim jacket', price: '$119' }, { x: 56, y: 80, name: 'Black jeans', price: '$89' }] },
+	{ src: street, alt: 'Woman in an open camel coat in front of a fountain', cat: 'coats', tags: [{ x: 50, y: 56, name: 'Camel wool coat', price: '$189' }] },
+	{ src: knit, alt: 'Mustard, cream and brown knit sweaters side by side', cat: 'knitwear', tags: [{ x: 26, y: 44, name: 'Chunky knit sweater', price: '$84' }] },
+	{ src: red, alt: 'Person in a dark red blazer and black gloves', cat: 'coats', tags: [{ x: 50, y: 52, name: 'Red wool blazer', price: '$128' }] },
+	{ src: camel, alt: 'Man in a camel overcoat and roll-neck sweater', cat: 'coats', tags: [{ x: 60, y: 62, name: 'Camel overcoat', price: '$189' }, { x: 46, y: 38, name: 'Roll-neck sweater', price: '$72' }] },
+	{ src: trucker, alt: 'Indigo trucker jacket with a corduroy collar', cat: 'denim', tags: [{ x: 48, y: 52, name: 'Indigo trucker jacket', price: '$139' }] },
+	{ src: bomber, alt: 'Rust bomber jacket on a hanger', cat: 'coats', tags: [{ x: 50, y: 56, name: 'Rust bomber jacket', price: '$118' }] },
+	{ src: two, alt: 'Two women in trench coats on a city street', cat: 'coats', tags: [{ x: 38, y: 62, name: 'Cotton trench coat', price: '$195' }] },
+	{ src: woods, alt: 'Woman in a charcoal wool coat by a lake', cat: 'coats', tags: [{ x: 50, y: 66, name: 'Charcoal wool coat', price: '$220' }] },
+];
+// framed: the sample sits in its own coloured panel. Off when the section is already pink.
+const { framed = true } = Astro.props;
+const layouts = [['grid', 'Grid'], ['masonry', 'Masonry'], ['slider', 'Slider']];
+const count = (c: string) => (c === 'all' ? photos.length : photos.filter((p) => p.cat === c).length);
+const filters = [['all', 'All'], ['coats', 'Coats'], ['denim', 'Denim'], ['knitwear', 'Knitwear']];
+---
+
+<gallery-demo class={framed ? 'stage pink' : 'pink'} data-layout="grid">
+	<div class="tools">
+		<div class="scroll"><div class="seg" role="group" aria-label="Show">{filters.map(([v, l], i) => <button type="button" data-set-filter={v} aria-pressed={i === 0 ? 'true' : 'false'}>{l}<small>{count(v)}</small></button>)}</div></div>
+		<p class="live">Working sample. Tap a number.</p>
+		<div class="seg" role="group" aria-label="Layout">{layouts.map(([v, l], i) => <button type="button" data-set-layout={v} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}</div>
+	</div>
+	<div class="rail">
+	<ul class="photos">
+		{photos.map((p, i) => (
+			<li data-cat={p.cat} style={`view-transition-name:photo-${i}`}>
+				<Image src={p.src} alt={p.alt} widths={[300, 500, 800]} sizes="(max-width: 700px) 48vw, 280px" />
+				{p.tags.map((t, n) => (
+					<button type="button" class="tag" style={`left:${t.x}%;top:${t.y}%`} aria-expanded={i === 1 && n === 0 ? 'true' : 'false'} aria-label={`${n + 1}: ${t.name}, ${t.price}`} data-name={t.name} data-price={t.price}><span>{n + 1}</span></button>
+				))}
+				<div class="product" hidden={i !== 1}><p aria-hidden="true"><b>{p.tags[0].name}</b><span>{p.tags[0].price}</span></p><button type="button" class="add">Add to cart</button></div>
+			</li>
+		))}
+	</ul>
+		<button type="button" class="nav prev" aria-label="Previous photo"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" /></svg></button>
+		<button type="button" class="nav next" aria-label="Next photo"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" /></svg></button>
+	</div>
+	<div class="foot">
+		<div class="dots" aria-hidden="true"></div>
+		<button type="button" class="auto" aria-label="Pause the slider"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M6.5 4.5v11M13.5 4.5v11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path class="i-play" d="M6.5 4.2v11.6l9-5.8z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg></button>
+	</div>
+</gallery-demo>
+
+<style>
+	gallery-demo { display: block; }
+	.tools { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; margin-bottom: clamp(12px, 1.4vw, 20px); }
+	small { font-size: 12.5px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+	.photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+	li { position: relative; overflow: hidden; border-radius: 16px; background: #f3dcea; }
+	@media (hover: hover) { li img { transition: scale 0.5s var(--ease); } li:hover img { scale: 1.045; } }
+	li[hidden] { display: none; }
+	li img { width: 100%; height: 100%; object-fit: cover; }
+	[data-layout='grid'] li { aspect-ratio: 1 / 1.22; }
+	[data-layout='masonry'] .photos { display: block; columns: 5; column-gap: 10px; }
+	[data-layout='masonry'] li { break-inside: avoid; margin-bottom: 10px; }
+	[data-layout='masonry'] li img { height: auto; }
+	/* Whole photos only on wide screens; on phones the next one peeks in. */
+	.rail { position: relative; --show: 4; }
+	[data-layout='slider'] .photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
+	[data-layout='slider'] .photos.drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+	[data-layout='slider'] li { flex: 0 0 calc((100% - (var(--show) - 1) * 10px) / var(--show)); aspect-ratio: 3 / 4; scroll-snap-align: start; }
+	.nav, .foot { display: none; }
+	.slides .nav { display: grid; }
+	.slides .foot { display: flex; }
+	/* The app's own arrows (ang-gallery.scss): a bare chevron inside the photo, 10px from the edge.
+	   Merchants pick the colour. White here, because the default #333 is lost on the dark photos;
+	   the soft shadow is ours, for the light ones. */
+	.nav { position: absolute; top: 50%; translate: 0 -50%; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; transition: scale 0.3s, box-shadow 0.3s; }
+	.nav svg { width: 24px; height: 24px; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.75)) drop-shadow(0 0 5px rgb(0 0 0 / 0.5)); }
+	@media (hover: hover) { .nav:hover { scale: 1.1; box-shadow: 0 4px 12px rgb(0 0 0 / 0.2); } }
+	.nav:active { scale: 0.95; }
+	.next { right: 10px; }
+	.prev { left: 10px; }
+	.foot { justify-content: center; align-items: center; gap: 14px; margin-top: 18px; }
+	.dots { display: flex; gap: 8px; }
+	.dots :global(i) { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); opacity: 0.3; transition: scale 0.3s, opacity 0.3s; }
+	.dots :global(i.on) { scale: 1.3; opacity: 1; }
+	.auto { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--accent); cursor: pointer; box-shadow: 0 0 0 1px var(--edge); }
+	.i-play, .auto.off .i-pause { display: none; }
+	.auto.off .i-play { display: inline; }
+	@media (prefers-reduced-motion: reduce) { .auto { display: none; } }
+	.tag { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+	.tag span {
+		display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--ink);
+		font-size: 12px; font-weight: 600; box-shadow: 0 0 0 5px rgb(255 255 255 / 0.35), 0 2px 8px rgb(0 0 0 / 0.25); transition: transform 0.18s var(--ease), background-color 0.15s, color 0.15s;
+	}
+	.tag:hover span { transform: scale(1.12); }
+	.tag[aria-expanded='true'] span { background: var(--accent); color: #fff; }
+	.product { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 12px; background: #fff; border-radius: 10px; font-size: 14px; line-height: 1.4; color: var(--ink); box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35); animation: product-in 0.22s var(--ease); }
+	.product[hidden] { display: none; }
+	.product p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+	.product b { font-weight: 500; }
+	.product span { color: var(--body); }
+	.add { width: 100%; margin-top: 10px; min-height: 36px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+	@keyframes product-in { from { opacity: 0; transform: translateY(6px); } }
+	:global(.gallery-move::view-transition-group(*)) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1); }
+	:global(.gallery-move::view-transition-group(root)) { animation-duration: 0.15s; }
+	@media (max-width: 1080px) { .live { display: none; } }
+	@media (max-width: 900px) {
+		.rail { --show: 3; }
+		.photos { grid-template-columns: repeat(3, 1fr); }
+		[data-layout='masonry'] .photos { columns: 3; }
+	}
+	@media (max-width: 680px) {
+		.tools { flex-direction: column; }
+		.rail { --show: 1.25; }
+		.nav svg { width: 20px; height: 20px; }
+		.photos { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+		[data-layout='masonry'] .photos { columns: 2; column-gap: 8px; }
+		[data-layout='grid'] li { aspect-ratio: 1 / 1.4; }
+	}
+</style>
+
+<script>
+	class GalleryDemo extends HTMLElement {
+		connectedCallback() {
+			const items = [...this.querySelectorAll<HTMLElement>('li')];
+			const press = (sel: string, on: Element) => this.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b === on)));
+			// Photos glide to their new places where the browser can do it.
+			const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const change = (update: () => void) => {
+				if (calm || !('startViewTransition' in document)) return update();
+				document.documentElement.classList.add('gallery-move');
+				document.startViewTransition(update).finished.finally(() => document.documentElement.classList.remove('gallery-move'));
+			};
+			const slider = this.slider(calm);
+			this.addEventListener('click', (e) => {
+				const b = (e.target as HTMLElement).closest('button');
+				if (!b) return;
+				if (b.dataset.setLayout) {
+					press('[data-set-layout]', b);
+					change(() => { this.dataset.layout = b.dataset.setLayout; slider.reset(); });
+				} else if (b.dataset.setFilter) {
+					const f = b.dataset.setFilter;
+					press('[data-set-filter]', b);
+					change(() => { items.forEach((li) => (li.hidden = f !== 'all' && li.dataset.cat !== f)); slider.reset(); });
+				} else if (b.classList.contains('add')) {
+					b.textContent = 'Added';
+					setTimeout(() => (b.textContent = 'Add to cart'), 1600);
+				} else if (b.classList.contains('tag')) {
+					const open = b.getAttribute('aria-expanded') !== 'true';
+					this.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-expanded', 'false'));
+					this.querySelectorAll<HTMLElement>('.product').forEach((p) => (p.hidden = true));
+					if (!open) return;
+					b.setAttribute('aria-expanded', 'true');
+					const card = b.closest('li')!.querySelector<HTMLElement>('.product')!;
+					card.querySelector('b')!.textContent = b.dataset.name!;
+					card.querySelector('span')!.textContent = b.dataset.price!;
+					card.hidden = false;
+				}
+			});
+		}
+
+		/** Arrows, dots, mouse drag and autoplay for the Slider layout. Touch swiping is the browser's own. */
+		slider(calm: boolean) {
+			const row = this.querySelector<HTMLElement>('.photos')!;
+			const dots = this.querySelector<HTMLElement>('.dots')!;
+			const auto = this.querySelector<HTMLButtonElement>('.auto')!;
+			let stopped = calm; // by the visitor
+			let over = false;
+			let seen = false;
+			let timer: number | undefined;
+
+			const step = () => {
+				const li = row.querySelector<HTMLElement>('li:not([hidden])');
+				return li ? li.offsetWidth + 10 : 1;
+			};
+			const end = () => row.scrollWidth - row.clientWidth;
+			const last = () => Math.ceil(end() / step() - 0.05);
+			const at = () => (end() - row.scrollLeft < 4 ? last() : Math.round(row.scrollLeft / step()));
+			const to = (i: number) => row.scrollTo({ left: Math.min(i * step(), end()), behavior: calm ? 'auto' : 'smooth' });
+			/** Past the last photo comes the first again, and the other way round. */
+			const move = (by: number) => {
+				const i = at() + by;
+				to(i > last() ? 0 : i < 0 ? last() : i);
+			};
+			const mark = () => { const n = at(); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === n)); };
+			const tick = () => {
+				clearInterval(timer);
+				if (!stopped && !over && seen && this.classList.contains('slides')) timer = window.setInterval(() => move(1), 2500);
+			};
+			const stop = (yes: boolean) => {
+				stopped = yes;
+				auto.classList.toggle('off', yes);
+				auto.setAttribute('aria-label', yes ? 'Play the slider' : 'Pause the slider');
+				tick();
+			};
+			const measure = () => {
+				const on = this.dataset.layout === 'slider' && end() > 4;
+				this.classList.toggle('slides', on);
+				if (on && dots.children.length !== last() + 1) dots.replaceChildren(...Array.from({ length: last() + 1 }, () => document.createElement('i')));
+				mark();
+				tick();
+			};
+
+			this.querySelector('.prev')!.addEventListener('click', () => { stop(true); move(-1); });
+			this.querySelector('.next')!.addEventListener('click', () => { stop(true); move(1); });
+			auto.addEventListener('click', () => stop(!stopped));
+			row.addEventListener('scroll', mark, { passive: true });
+			row.addEventListener('touchstart', () => stop(true), { passive: true });
+			row.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(true); }, { passive: true });
+			row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { over = true; tick(); } });
+			row.addEventListener('pointerleave', () => { over = false; tick(); });
+			row.addEventListener('focusin', () => { over = true; tick(); });
+			row.addEventListener('focusout', () => { over = false; tick(); });
+			new IntersectionObserver(([e]) => { seen = e.isIntersecting; tick(); }, { threshold: 0.4 }).observe(this);
+			new ResizeObserver(measure).observe(row);
+
+			// Dragging with a mouse. A throw carries on to the photo it was heading for.
+			row.addEventListener('dragstart', (e) => e.preventDefault());
+			row.addEventListener('pointerdown', (e) => {
+				if (e.pointerType !== 'mouse' || e.button || !this.classList.contains('slides')) return;
+				const x0 = e.clientX;
+				const from = row.scrollLeft;
+				let moved = false;
+				let x = x0;
+				let t = e.timeStamp;
+				let speed = 0;
+				const drag = (m: PointerEvent) => {
+					if (!moved && Math.abs(m.clientX - x0) < 6) return;
+					if (!moved) { moved = true; stop(true); row.classList.add('drag'); }
+					speed = (m.clientX - x) / Math.max(1, m.timeStamp - t);
+					x = m.clientX;
+					t = m.timeStamp;
+					row.scrollLeft = from - (m.clientX - x0);
+				};
+				const drop = (u: PointerEvent) => {
+					removeEventListener('pointermove', drag);
+					removeEventListener('pointerup', drop);
+					removeEventListener('pointercancel', drop);
+					if (!moved) return;
+					// The click that ends a drag must not open a product.
+					const eat = (c: Event) => c.stopPropagation();
+					row.addEventListener('click', eat, { capture: true, once: true });
+					setTimeout(() => row.removeEventListener('click', eat, { capture: true }), 0);
+					const throwBy = u.timeStamp - t < 80 ? speed * 220 : 0;
+					const target = Math.max(0, Math.min(last(), Math.round((row.scrollLeft - throwBy) / step())));
+					to(target);
+					setTimeout(() => row.classList.remove('drag'), calm ? 0 : 500); // snapping back on too soon would cut the glide short
+				};
+				addEventListener('pointermove', drag);
+				addEventListener('pointerup', drop);
+				addEventListener('pointercancel', drop);
+			});
+
+			return { reset: () => { row.scrollLeft = 0; measure(); } };
+		}
+	}
+	customElements.define('gallery-demo', GalleryDemo);
+</script>

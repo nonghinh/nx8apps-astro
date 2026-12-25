@@ -1,0 +1,30 @@
+---
+interface Props { items: [string, string][]; title?: string }
+const { items, title = 'Frequently asked questions' } = Astro.props;
+---
+
+<div class="faq">
+	<div class="q"><h2>{title}</h2><p>Something else? <a class="link" href="/contact">Ask us</a>.</p></div>
+	<div>
+		{items.map(([q, a], i) => (
+			<details open={i === 0}>
+				<summary><h3>{q}</h3><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+				<p>{a}</p>
+			</details>
+		))}
+	</div>
+</div>
+
+<style>
+	.faq { display: grid; gap: 40px; width: min(820px, 100%); margin-inline: auto; }
+	.q { display: grid; gap: 14px; justify-items: center; text-align: center; }
+	details { border-bottom: 1px solid var(--line); }
+	details:first-child summary { padding-top: 8px; }
+	summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; cursor: pointer; list-style: none; color: var(--ink); }
+	summary::-webkit-details-marker { display: none; }
+	summary h3 { font-size: 18px; font-weight: 620; text-wrap: wrap; }
+	summary svg { flex: none; color: var(--accent); transition: transform 0.2s var(--ease); }
+	details[open] summary svg { transform: rotate(180deg); }
+	details p { padding: 0 48px 24px 0; max-width: 62ch; }
+	@media (max-width: 860px) { details p { padding-right: 0; } }
+</style>

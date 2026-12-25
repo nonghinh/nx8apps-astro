@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import { apps, type App } from '../data/apps';
+import { install } from '../data/site';
+interface Props { only?: App; campaign: string }
+const { only, campaign } = Astro.props;
+const other = apps.find((a) => a !== only)!;
+---
+
+<section class="wrap out" aria-labelledby="end-h">
+	<div class="box" data-scroll="grow">
+		<div>
+			<h2 id="end-h">{only ? `Try ${only.name} on your store` : 'Try them on your store today'}</h2>
+			<p>{only ? 'Free to install, with a Free plan you can stay on.' : 'Both are free to install, with a Free plan you can stay on.'}</p>
+		</div>
+		<ul>
+			{(only ? [only] : apps).map((a) => (
+				<li><Image src={a.icon} alt="" width={48} height={48} densities={[1, 2]} /><span><b>{a.name}</b>{a.kind}</span><a class="btn" href={install(a.handle, campaign)} target="_blank" rel="noopener" aria-label={`Install ${a.name}`}>Install</a></li>
+			))}
+			{only && <li><Image src={other.icon} alt="" width={48} height={48} densities={[1, 2]} /><span><b>{other.name}</b>{other.kind}</span><a class="btn dim" href={other.path} aria-label={`See it: ${other.name}`}>See it</a></li>}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.out { padding-bottom: clamp(56px, 7vw, 104px); }
+	.box { background: radial-gradient(90% 130% at 100% 0, #8a1c78, transparent 62%), radial-gradient(80% 130% at 0 100%, #4a24c4, transparent 66%), var(--night); color: #d6cdea; border-radius: clamp(24px, 3vw, 40px); padding: clamp(32px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; align-items: center; }
+	h2 { color: #fff; margin-bottom: 14px; }
+	ul { display: grid; gap: 10px; }
+	li { display: flex; align-items: center; gap: 16px; padding: 14px; background: rgb(255 255 255 / 0.1); border-radius: 20px; }
+	li img { border-radius: 11px; }
+	li span { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.45; }
+	li b { display: block; color: #fff; font-weight: 640; font-size: 17px; }
+	li .btn { background: #fff; color: var(--ink); min-height: 44px; padding: 0 20px; font-size: 15px; box-shadow: none; }
+	li .btn.dim { background: rgb(255 255 255 / 0.16); color: #fff; }
+	@media (hover: hover) { li .btn:hover { background: #e4e1ec; } li .btn.dim:hover { background: rgb(255 255 255 / 0.26); } }
+	@media (max-width: 480px) { li { gap: 12px; } li span { font-size: 0; } li b { font-size: 16px; } }
+	@media (max-width: 860px) { .box { grid-template-columns: 1fr; margin-inline: calc(var(--gutter) * -0.4); } }
+</style>

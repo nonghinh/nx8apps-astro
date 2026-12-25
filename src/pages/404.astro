@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { apps } from '../data/apps';
+---
+
+<Base title="Page not found | Nx8Apps" description="This page doesn’t exist." noindex>
+	<PageHead title="This page doesn’t exist" lead="The link may be old. These are the pages people usually want." />
+	<section class="band"><div class="wrap row" style="justify-content:center"><a class="btn" href="/">Home</a>{apps.map((a) => <a class="btn line" href={a.path}>{a.name}</a>)}<a class="btn line" href="/contact">Contact</a></div></section>
+</Base>

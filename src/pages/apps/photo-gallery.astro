@@ -1,0 +1,126 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import GalleryDemo from '../../components/GalleryDemo.astro';
+import Plans from '../../components/Plans.astro';
+import Faq from '../../components/Faq.astro';
+import Guides from '../../components/Guides.astro';
+import Closing from '../../components/Closing.astro';
+import StoreBadge from '../../components/StoreBadge.astro';
+import store from '../../assets/gallery/storefront-gallery.jpg';
+import lightbox from '../../assets/gallery/lightbox.jpg';
+import looks from '../../assets/gallery/two-women.jpg';
+import people from '../../assets/gallery/denim-woman.jpg';
+import work from '../../assets/gallery/red-blazer.jpg';
+import studio from '../../assets/gallery/knit-trio.jpg';
+import { photoGallery as app } from '../../data/apps';
+import { install, SITE } from '../../data/site';
+
+const uses = [
+	[looks, 'Lookbooks', 'Show a collection as outfits, with every piece tagged and priced.'],
+	[people, 'Customer photos', 'Put real buyers and their photos next to your products.'],
+	[work, 'Portfolios', 'Show finished work, project by project, with filters.'],
+	[studio, 'Behind the scenes', 'Your studio, your workshop, your team.'],
+] as const;
+const more = [
+	['Fast on any screen', 'Photos are compressed and resized for each device, and load as shoppers reach them.'],
+	['Bulk upload', 'Add up to 20 photos at a time, or pick them from your products and Shopify Files.'],
+	['Filters', 'Group photos into categories shoppers switch between.'],
+	['Settings per device', 'Choose photos per row and spacing for desktop, tablet and phone.'],
+	['Buy button', 'Add to cart from the photo, with a variant picker in the lightbox.'],
+	['Chosen pages only', 'Show a gallery on certain products, collections, pages or blogs.'],
+];
+const schema = [{
+	'@type': 'SoftwareApplication', '@id': `${SITE}${app.path}#app`, name: app.name, url: SITE + app.path,
+	applicationCategory: 'BusinessApplication', operatingSystem: 'Shopify',
+	description: 'Photo gallery and lookbook app for Shopify: grid, masonry, stack, list and slider layouts, lightbox, filters and product tags.',
+	image: `${SITE}/og/photo-gallery.png`, installUrl: 'https://apps.shopify.com/ang-photo-gallery', publisher: { '@id': `${SITE}/#org` },
+	offers: app.plans.map((p) => ({ '@type': 'Offer', name: p.name, price: p.price, priceCurrency: 'USD' })),
+}];
+---
+
+<Base
+	title="Shopify Photo Gallery & Lookbook App | ANG Photo Gallery"
+	description="Add a photo gallery or shoppable lookbook to your Shopify store: grid, masonry and slider layouts, lightbox, filters and product tags. Free plan, no code."
+	og="photo-gallery" crumb={app.name} schema={schema} pink
+>
+	<section class="hero">
+		<div class="wrap grid">
+			<div class="top">
+				<p class="id"><Image src={app.icon} alt="" width={36} height={36} densities={[1, 2]} loading="eager" /><b>{app.name}</b></p>
+				<h1>A Shopify photo gallery shoppers can <em>buy from</em></h1>
+				<p class="lead">Turn your photos into galleries and lookbooks, then tag the products in them.</p>
+				<div class="row">
+					<a class="btn" href={install(app.handle, 'photo-gallery-hero')} target="_blank" rel="noopener">Install free</a>
+					<a class="btn line" href="#plans">See the plans</a>
+				</div>
+			</div>
+			<div class="art">
+				<Image class="store" src={store} alt="A Summer collection gallery on a Shopify store, fashion photos in rows of five" widths={[700, 1100, 1465]} sizes="(max-width: 960px) 92vw, 760px" loading="eager" fetchpriority="high" />
+				<Image class="box" src={lightbox} alt="A photo opened with its two tagged products, prices and Buy now buttons" widths={[400, 776]} sizes="(max-width: 960px) 60vw, 380px" loading="eager" />
+			</div>
+		</div>
+	</section>
+
+	<section class="band wash" aria-labelledby="lay-h">
+		<div class="wrap">
+			<div class="head"><h2 id="lay-h">Pick a layout, then <em>tag what’s in the photo</em></h2><p class="lead">A working sample with stock photos. The app also has stack and list layouts, and a Shop the look view with one photo and its products beside it.</p></div>
+			<GalleryDemo framed={false} />
+		</div>
+	</section>
+
+	<section class="band" aria-labelledby="use-h">
+		<div class="wrap">
+			<div class="head"><h2 id="use-h">What will you <em>use it for?</em></h2><p class="lead">Any page where photos say more than a product grid.</p></div>
+			<ul class="uses">{uses.map(([src, t, d]) => <li><Image src={src} alt="" widths={[300, 600]} sizes="(max-width: 700px) 46vw, 290px" /><h3>{t}</h3><p>{d}</p></li>)}</ul>
+		</div>
+	</section>
+
+	<section class="band top0" aria-labelledby="more-h">
+		<div class="wrap">
+			<div class="head"><h2 id="more-h">Made for a storefront, <em>not a photo site</em></h2></div>
+			<dl class="more">{more.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+			<StoreBadge href={install(app.handle, 'photo-gallery')} name={app.name} />
+		</div>
+	</section>
+
+	<section class="band" id="plans" aria-labelledby="plans-h">
+		<div class="wrap"><div class="head"><h2 id="plans-h">Plans and prices</h2></div><Plans app={app} campaign="photo-gallery-plans" /></div>
+	</section>
+	<section class="band wash"><div class="wrap"><Faq items={app.faq} /></div></section>
+	<section class="band" aria-labelledby="g-h">
+		<div class="wrap"><div class="head"><h2 id="g-h">Start with a guide</h2></div><Guides app={app} /></div>
+	</section>
+	<Closing only={app} campaign="photo-gallery-closing" />
+</Base>
+
+<style>
+	.hero { --top: clamp(32px, 4vw, 60px); padding: 0 0 clamp(56px, 7vw, 104px); overflow: hidden; background: radial-gradient(60% 620px at 78% 20%, #ffdcef, transparent), radial-gradient(40% 420px at 10% 0, #ffeedd, transparent), #fff; }
+	.grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 64px; align-items: center; }
+	h1 { font-size: clamp(40px, 4.7vw, 66px); }
+	.top { display: grid; gap: 20px; }
+	.top .lead { max-width: 24em; }
+	.id { justify-self: start; display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
+	.id img { border-radius: 99px; }
+	.id b { color: var(--ink); font-weight: 640; }
+	/* Runs to the edge of the window. */
+	.art { position: relative; padding-bottom: 20%; margin-right: calc((100vw - min(100vw, 1240px + var(--gutter) * 2)) / -2 - var(--gutter)); }
+	.store { width: 100%; border-radius: 16px 0 0 16px; box-shadow: var(--lift); }
+	.box { position: absolute; left: -7%; bottom: 0; width: 52%; border-radius: 14px; box-shadow: 0 0 0 6px #fff, 0 0 0 7px rgb(14 13 19 / 0.08), 0 32px 60px -20px rgb(14 13 19 / 0.4); }
+	.uses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+	.uses img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); margin-bottom: 18px; }
+	.uses p { font-size: 15px; line-height: 1.5; margin-top: 4px; }
+	.top0 { padding: 0 0 8px; }
+	.more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 4px; }
+	.more div { background: var(--tint); border-radius: var(--r); padding: 26px; }
+	dt { font-weight: 680; color: var(--ink); margin-bottom: 4px; font-size: 18.5px; letter-spacing: -0.02em; }
+	dd { font-size: 15px; line-height: 1.55; max-width: 38ch; }
+	@media (max-width: 960px) {
+		.grid { grid-template-columns: 1fr; gap: 40px; }
+		.art { margin-right: 0; padding-bottom: 24%; }
+		.store { border-radius: 16px; }
+		.box { left: auto; right: 4%; width: 58%; }
+		.more, .uses { grid-template-columns: 1fr 1fr; }
+	}
+	@media (max-width: 560px) { .more { grid-template-columns: 1fr; gap: 10px; } }
+</style>

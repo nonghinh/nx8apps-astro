@@ -1,0 +1,14 @@
+---
+// Shopify's official Built for Shopify badge, unaltered, for ANG Extra menu only.
+// Rules: at least 30px tall, half its height kept clear, ONE per page. If the app
+// ever loses the status, remove this component everywhere.
+import navy from '../assets/badges/badge-built-for-shopify-dark.svg';
+import white from '../assets/badges/badge-built-for-shopify-light.svg';
+const src = Astro.props.white ? white : navy;
+---
+
+<img src={src.src} width={Math.round((src.width / src.height) * 48)} height="48" alt="ANG Extra menu is Built for Shopify" />
+
+<style>
+	img { height: 48px; width: auto; margin: 24px 24px 24px 0; }
+</style>

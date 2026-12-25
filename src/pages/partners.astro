@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import fordeer from '../assets/icons/fordeer.webp';
+import { EMAIL } from '../data/site';
+---
+
+<Base title="Partners | Nx8Apps" description="Shopify apps we recommend to merchants, and how to partner with Nx8Apps, the team behind ANG Extra menu and ANG Photo Gallery." crumb="Partners">
+	<PageHead title="Apps we recommend" lead="Tools from teams we work with that go well with a good menu and good photos." />
+	<section class="band">
+		<div class="wrap">
+			<article>
+				<Image src={fordeer} alt="" width={96} height={96} densities={[1, 2]} />
+				<div>
+					<h2>Fordeer Product Labels & Badges</h2>
+					<p>Draw attention to products with badges and labels on their photos: new, on sale, almost gone.</p>
+					<a class="btn" href="https://apps.shopify.com/product-badges-label-design?utm_source=ANG&utm_medium=comarketing&utm_campaign=partner" target="_blank" rel="noopener">View on the App Store</a>
+				</div>
+			</article>
+		</div>
+	</section>
+	<section class="band wash">
+		<div class="wrap">
+			<div class="head">
+				<h2>Make a Shopify app or theme?</h2>
+				<p class="lead">If your product and ours serve the same merchants, tell us what you have in mind.</p>
+				<div class="row"><a class="btn" href="/contact">Get in touch</a><a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a></div>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	article { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 32px; }
+	article img { border-radius: 20px; }
+	article div { display: grid; gap: 16px; justify-items: start; }
+	h2 { font-size: clamp(28px, 3.2vw, 42px); }
+	.head { margin-block: 0; }
+	.row { gap: 24px; justify-content: center; }
+	@media (max-width: 600px) { article { grid-template-columns: 1fr; } }
+</style>

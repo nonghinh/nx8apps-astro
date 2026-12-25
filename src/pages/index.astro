@@ -1,0 +1,135 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import LiveMenu from '../components/LiveMenu.astro';
+import Goals from '../components/Goals.astro';
+import Templates from '../components/Templates.astro';
+import Reviews from '../components/Reviews.astro';
+import Steps from '../components/Steps.astro';
+import GalleryDemo from '../components/GalleryDemo.astro';
+import BuiltBadge from '../components/BuiltBadge.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import Closing from '../components/Closing.astro';
+import { extraMenu, photoGallery, apps } from '../data/apps';
+import { install, SITE } from '../data/site';
+
+const faq: [string, string][] = [
+	['Are the apps free?', 'Both have a Free plan you can stay on. Paid plans start at $5.99 a month for ANG Extra menu and $3.99 a month for ANG Photo Gallery, billed through Shopify.'],
+	['Do I need a developer to set them up?', 'No. You design in a visual editor and place the result from the Shopify theme editor. If something looks off on your theme, write to support.'],
+	['Can I use both apps on one store?', 'Yes. ANG Extra menu runs in your header and mobile menu, and ANG Photo Gallery on the pages you choose, so they work side by side.'],
+	['How do I get help?', 'Every plan has email support, and paid plans add live chat inside the app. Each app also has its own help center with step-by-step guides.'],
+];
+const schema = [{
+	'@type': 'ItemList', name: 'Shopify apps by Nx8Apps',
+	itemListElement: apps.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name, url: SITE + a.path })),
+}];
+---
+
+<Base
+	title="Mega Menu & Photo Gallery Apps for Shopify | Nx8Apps"
+	description="Two Shopify apps by Nx8Apps: ANG Extra menu for mega menus and mobile navigation, ANG Photo Gallery for shoppable galleries and lookbooks. Free plans."
+	schema={schema}
+>
+	<section class="hero">
+		<div class="wrap">
+			<h1>Make every menu and photo on Shopify <em>shoppable</em></h1>
+			<p class="lead">A mega menu app and a photo gallery app. Shoppers find products faster and buy straight from your photos, and you never touch code.</p>
+			<div class="row pick">
+				<a class="btn line" href={extraMenu.path}><Image src={extraMenu.icon} alt="" width={32} height={32} densities={[1, 2]} loading="eager" />ANG Extra menu</a>
+				<a class="btn line pink" href={photoGallery.path}><Image src={photoGallery.icon} alt="" width={32} height={32} densities={[1, 2]} loading="eager" />ANG Photo Gallery</a>
+			</div>
+			<div class="demo" data-scroll-area><div data-scroll="land"><LiveMenu /></div></div>
+			<ul class="pills">
+				<li><span class="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={16} />)}</span>ANG Extra menu: {extraMenu.rating.toFixed(1)}/5, {extraMenu.count} reviews</li>
+				<li><Icon name="check" size={18} />Free plans on both apps</li>
+				<li><Icon name="blocks" size={18} />PageFly, GemPages, EComposer, Shogun</li>
+			</ul>
+			<div class="bfs"><BuiltBadge /></div>
+		</div>
+	</section>
+
+	<section class="rev" aria-labelledby="rev-h"><Reviews /></section>
+
+	<section class="band" aria-labelledby="menu-h">
+		<div class="wrap">
+			<div class="split">
+				<h2 id="menu-h">What should your menu <em>do for you?</em></h2>
+				<div><p class="lead">ANG Extra menu runs your header on desktop and the menu on phones. Pick a goal to see how.</p><a class="go" href={extraMenu.path}>Explore ANG Extra menu <Icon name="arrow" size={18} /></a></div>
+			</div>
+			<Goals />
+		</div>
+	</section>
+
+	<Templates />
+
+	<section class="band pink wash" aria-labelledby="gal-h">
+		<div class="wrap">
+			<div class="split">
+				<h2 id="gal-h">See it in a photo, <em>buy it there</em></h2>
+				<div><p class="lead">ANG Photo Gallery turns your photos into galleries and lookbooks with the products tagged on them.</p><a class="go" href={photoGallery.path}>Explore ANG Photo Gallery <Icon name="arrow" size={18} /></a></div>
+			</div>
+			<GalleryDemo framed={false} />
+		</div>
+	</section>
+
+	<section class="band" aria-labelledby="start-h">
+		<div class="wrap">
+			<div class="head"><h2 id="start-h">How do you <em>get started?</em></h2><p class="lead">Three steps, the same for both apps.</p></div>
+			<Steps />
+		</div>
+	</section>
+
+	<section class="band wash" id="pricing" aria-labelledby="price-h">
+		<div class="wrap">
+			<div class="head"><h2 id="price-h">Start free, <em>upgrade when you need to</em></h2></div>
+			<div class="prices">
+				{apps.map((a) => (
+					<article class={a.key === 'gallery' ? 'pink' : undefined}>
+						<div class="id"><Image src={a.icon} alt="" width={48} height={48} densities={[1, 2]} /><h3>{a.name}</h3></div>
+						<ul>{a.plans.map((p) => <li><b>{p.name}</b><span>{p.summary}</span><em>${p.price}<small>{p.price === '0' ? '' : '/month'}</small></em></li>)}</ul>
+						<div class="row"><a class="btn" href={install(a.handle, 'home')} target="_blank" rel="noopener">Install free</a><a class="btn line" href={`${a.path}#plans`}>Compare plans</a></div>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<section class="band"><div class="wrap"><Faq items={faq} /></div></section>
+	<Closing campaign="home-closing" />
+</Base>
+
+<style>
+	.hero { --top: clamp(40px, 4.4vw, 68px); padding: 0 0 clamp(64px, 7vw, 104px); background: radial-gradient(46% 420px at 82% 60px, #ffe6f4, transparent), radial-gradient(50% 460px at 16% 40px, #ece5ff, transparent), #fff; }
+	.hero > .wrap { display: grid; justify-items: center; text-align: center; gap: 24px; }
+	h1 { max-width: 14.5em; }
+	h1 em { background: linear-gradient(95deg, var(--violet), #b01fc0 55%, var(--rose)); background-clip: text; -webkit-background-clip: text; color: transparent; padding: 0 0.06em 0.12em 0; }
+	.hero .lead { max-width: 35em; }
+	/* White under both app icons: the violet one disappears on a violet button. */
+	.pick .btn { min-height: 58px; padding: 0 28px 0 22px; gap: 12px; font-size: 17px; box-shadow: 0 0 0 1.5px var(--edge), 0 14px 28px -16px var(--accent); }
+	.pick .btn:hover { box-shadow: 0 0 0 1.5px var(--accent), 0 14px 28px -14px var(--accent); }
+	.pick img { width: 32px; height: 32px; border-radius: 9px; }
+	.demo { width: 100%; margin: clamp(20px, 3vw, 40px) 0 8px; text-align: left; }
+	.stars { display: inline-flex; gap: 1px; }
+	.stars :global(svg) { color: #f0a400; }
+	.bfs { margin: -8px 0; }
+	.bfs :global(img) { margin-right: 0; }
+	.split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px 64px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+	.split h2 { max-width: 12em; }
+	.prices { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+	.prices article { background: #fff; border-radius: var(--r); padding: clamp(22px, 2.6vw, 38px); box-shadow: var(--lift); }
+	.id { display: flex; align-items: center; gap: 14px; }
+	.id img { border-radius: 12px; }
+	.id h3 { font-size: 23px; letter-spacing: -0.03em; }
+	.prices ul { margin: 20px 0 28px; }
+	.prices li { display: grid; grid-template-columns: 92px 1fr auto; gap: 4px 12px; align-items: baseline; padding: 17px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+	.prices li b { color: var(--ink); font-weight: 640; font-size: 16px; }
+	.prices em { font-style: normal; color: var(--ink); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+	.prices small { font-size: 13.5px; font-weight: 400; letter-spacing: 0; color: var(--body); }
+	@media (max-width: 900px) { .split, .prices { grid-template-columns: 1fr; } }
+	@media (max-width: 520px) {
+		.pills > li { width: 100%; justify-content: center; font-size: 14.5px; }
+		.prices li { grid-template-columns: 1fr auto; }
+		.prices li span { grid-row: 2; grid-column: 1 / -1; }
+	}
+</style>

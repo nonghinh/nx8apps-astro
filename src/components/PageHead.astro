@@ -1,0 +1,13 @@
+---
+const { title, lead } = Astro.props;
+---
+
+<section class="ph"><div class="wrap"><h1>{title}</h1><p class="lead">{lead}</p></div></section>
+
+<style>
+	.ph { --top: clamp(56px, 6.4vw, 96px); padding: 0 0 var(--top); background: radial-gradient(50% 420px at 20% 0, #ece5ff, transparent), radial-gradient(46% 400px at 84% 0, #ffe6f4, transparent), #fff; }
+	/* The coloured top already leaves room, so what follows starts sooner. */
+	:global(.ph + .band:not(.wash)) { padding-top: 0; }
+	.wrap { display: grid; gap: 20px; justify-items: center; text-align: center; }
+	h1 { max-width: 16em; }
+</style>

@@ -1,0 +1,104 @@
+---
+// What ANG Extra menu does, one card per idea. Used on the home page and the app page.
+import { Image } from 'astro:assets';
+import Phone from './Phone.astro';
+import Swap from './Swap.astro';
+import editor from '../assets/menu/editor.webp';
+import women from '../assets/mobile/women.webp';
+import blocks from '../assets/mobile/blocks.webp';
+import shop from '../assets/gallery/knit-trio.jpg';
+import links from '../assets/menu/toplinks.webp';
+import us from '../assets/target/us-panel.webp';
+import fr from '../assets/target/fr-panel.webp';
+import base from '../assets/style/theme.webp';
+import soft from '../assets/style/soft.webp';
+import bold from '../assets/style/bold.webp';
+const markets = [
+	{ name: 'United States', src: us, alt: 'Mega menu in English' },
+	{ name: 'France', src: fr, alt: 'The same menu in French, with an extra Paris item' },
+];
+const styles = [
+	{ name: 'Theme', src: base, alt: 'Menu in a store theme’s cream and black' },
+	{ name: 'Soft', src: soft, alt: 'The same menu in pink with rounded corners' },
+	{ name: 'Bold', src: bold, alt: 'The same menu with a blue bar' },
+];
+const icons = [
+	['Home', 'M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z'], ['Shop', 'M4 9h16l-1 11H5zM8 9a4 4 0 018 0'],
+	['Search', 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4'], ['Saved', 'M12 20s-7-4.4-7-9.6A3.9 3.9 0 0112 8a3.9 3.9 0 017 2.400C19 15.600 12 20 12 20z'], ['Account', 'M12 12a4 4 0 100-8 4 4 0 000 8zM5 20c1-4 4-5 7-5s6 1 7 5'],
+];
+---
+
+<div class="bento">
+	<article class="w4 edit">
+		<p class="t"><b>Edit on a live preview</b>Click an item to change it, drag to reorder. Start from a ready-made menu, or import the one you have in Shopify.</p>
+		<div class="shot"><Image src={editor} alt="The ANG Extra menu editor: menu items on the left, a live preview of the mega menu on the right" widths={[700, 1100, 1700, 2530]} sizes="(max-width: 900px) 92vw, 800px" /></div>
+	</article>
+	<article class="w2 mob sun">
+		<p class="t"><b>A menu made for phones</b>Tabs, search and category photos, designed apart from desktop.</p>
+		<div class="phones"><Phone src={blocks} alt="Phone menu with a countdown timer and products" /><Phone src={women} alt="Phone menu with Women and Men tabs and round category photos" /></div>
+	</article>
+	<article class="w3 mint">
+		<p class="t"><b>The right menu in each market</b>Its own language and items for every country you sell to.</p>
+		<Swap label="Market" items={markets} sizes="(max-width: 900px) 140vw, 880px" />
+	</article>
+	<article class="w3 rosy">
+		<p class="t"><b>Looks like your store</b>Restyle the whole menu in a click, or match your theme’s colors and fonts.</p>
+		<Swap label="Style" items={styles} sizes="(max-width: 900px) 140vw, 880px" />
+	</article>
+	<article class="w2 stat">
+		<p class="t"><b>See what gets clicked</b>Views and clicks for every link, on desktop and phones.</p>
+		<div class="fade"><Image src={links} alt="Top menu links with clicks and click rate, sample data" widths={[400, 760, 1126]} sizes="(max-width: 900px) 88vw, 380px" /></div>
+	</article>
+	<article class="w2 sun">
+		<p class="t"><b>Ready before the sale</b>Items appear and leave on the dates you set.</p>
+		<ul class="plan" aria-label="Example schedule">
+			<li><span>Black Friday <i>-50%</i></span><small>Nov 27 to Dec 1</small></li>
+			<li><span>Gift guide</span><small>Dec 1 to Dec 24</small></li>
+			<li><span>Winter sale <i>-30%</i></span><small>Dec 26 to Jan 15</small></li>
+		</ul>
+	</article>
+	<article class="w2 foot mint">
+		<p class="t"><b>A bar within thumb’s reach</b>Up to five icons at the bottom of the screen, like a mobile app.</p>
+		<div class="screen"><Image src={shop} alt="" widths={[400, 800]} sizes="(max-width: 900px) 80vw, 350px" /><div class="tabbar" role="img" aria-label="Example footer bar: Home, Shop, Search, Saved, Account">
+			{icons.map(([n, d], i) => <span class={i === 1 ? 'on' : ''}><svg viewBox="0 0 24 24" width="22" height="22"><path d={d} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{n}</span>)}
+		</div></div>
+	</article>
+</div>
+
+<style>
+	.bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+	article { background: var(--tint); border-radius: var(--r); padding: 28px; display: flex; flex-direction: column; gap: 28px; overflow: hidden; }
+	.w4 { grid-column: span 4; } .w3 { grid-column: span 3; } .w2 { grid-column: span 2; }
+	.t { font-size: 17.5px; line-height: 1.45; letter-spacing: -0.01em; max-width: 34em; }
+	.t b { display: block; color: var(--ink); font-weight: 720; font-size: 22px; letter-spacing: -0.03em; line-height: 1.25; margin-bottom: 6px; }
+	.w3 > :global(swap-pic) { flex: 1; }
+	.shot { flex: 1; margin: 0 -28px -28px 0; min-height: 380px; border-radius: 12px 0 0 0; overflow: hidden; box-shadow: var(--lift); }
+	.shot :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; scale: 1.025; transform-origin: 0 0; }
+	.phones { position: relative; flex: 1; min-height: 400px; margin-bottom: -28px; }
+	.phones :global(.phone) { position: absolute; width: min(230px, 66%); }
+	.phones :global(.phone:first-child) { right: 0; top: 46px; }
+	.phones :global(.phone:last-child) { left: 0; top: 0; }
+	.fade { margin-bottom: -28px; height: 262px; border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: var(--lift); }
+	.fade :global(img) { width: 100%; }
+	.plan { display: grid; gap: 8px; margin-top: auto; }
+	.plan li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; padding: 14px 16px; background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px var(--edge); color: var(--ink); font-weight: 500; font-size: 15px; }
+	.plan i { font: 550 11.5px/1 var(--sans); color: #fff; background: #be2c26; border-radius: 4px; padding: 3px 5px; margin-left: 4px; }
+	.plan small { font-size: 13.5px; font-weight: 400; color: var(--body); }
+	.screen { position: relative; flex: 1; min-height: 210px; border-radius: 0 0 34px 34px; overflow: hidden; border: 7px solid var(--ink); border-top: 0; }
+	.screen > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+	.tabbar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; padding: 12px 10px; background: #fff; border-radius: 20px; box-shadow: 0 8px 24px -8px rgb(14 13 19 / 0.4); }
+	.tabbar span { flex: 1; display: grid; justify-items: center; gap: 4px; font-size: 11.5px; font-weight: 500; }
+	.tabbar .on { color: var(--accent); }
+	@media (max-width: 980px) {
+		.w4, .w3 { grid-column: span 6; }
+		.w2 { grid-column: span 3; }
+		.foot { grid-column: span 6; }
+	}
+	@media (max-width: 680px) {
+		.w2 { grid-column: span 6; }
+		article { padding: 22px; gap: 24px; }
+		.shot { min-height: 0; margin: 0 -22px -22px 0; aspect-ratio: 1.25; }
+		.shot :global(img) { width: 170%; max-width: none; }
+		.fade, .phones { margin-bottom: -22px; }
+	}
+</style>

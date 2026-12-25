@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { SUPPORT } from '../data/site';
+---
+
+<Base title="Contact Nx8Apps | Support for our Shopify apps" description="Questions about ANG Extra menu or ANG Photo Gallery? Send a message or email support@nx8apps.com. Setup help, billing and feature requests." crumb="Contact">
+	<PageHead title="Ask us anything" lead="Setup, billing, a feature you miss, or whether an app fits your store." />
+	<section class="band">
+		<div class="wrap grid">
+			<form id="contact" novalidate>
+				<div class="two">
+					<label>Name<input id="c-name" name="name" autocomplete="name" required maxlength="50" /><em></em></label>
+					<label>Email<input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200" /><em></em></label>
+				</div>
+				<label>Store address (optional)<input id="c-store" name="store" inputmode="url" placeholder="your-store.myshopify.com" maxlength="200" /><em></em></label>
+				<label>Message<textarea id="c-message" name="message" rows="7" required minlength="10" maxlength="2000"></textarea><em></em></label>
+				<label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off" /></label>
+				<button class="btn" type="submit">Send message</button>
+				<p id="c-status" role="status"></p>
+			</form>
+			<aside>
+				<h2>Faster ways</h2>
+				<p><b>Already using an app?</b> Open the live chat inside it. We can see your store there and help sooner.</p>
+				<p><b>Prefer email?</b> <a class="link" href={`mailto:${SUPPORT}`}>{SUPPORT}</a></p>
+				<p><b>Setting up?</b> The <a class="link" href="/documentation">guides</a> cover most first steps.</p>
+			</aside>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px clamp(40px, 7vw, 112px); }
+	form { display: grid; gap: 20px; justify-items: start; }
+	.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
+	label { display: grid; gap: 8px; width: 100%; color: var(--ink); font-weight: 500; align-content: start; }
+	input, textarea { width: 100%; font: 400 16px/1.5 var(--sans); color: var(--ink); background: #fff; border: 1px solid #918d9c; border-radius: 10px; padding: 13px 15px; }
+	textarea { resize: vertical; }
+	::placeholder { color: #757082; }
+	:is(input, textarea):focus { outline: 3px solid rgb(91 43 240 / 0.22); outline-offset: 0; border-color: var(--accent); }
+	[aria-invalid='true'] { border-color: #b3261e; }
+	em { font: 500 15px/1.4 var(--sans); color: #b3261e; }
+	em:empty { display: none; }
+	.hp { position: absolute; left: -9999px; width: 1px; }
+	#c-status { font-weight: 550; color: var(--ink); }
+	#c-status:empty { display: none; }
+	.btn[disabled] { opacity: 0.6; cursor: default; }
+	aside { display: grid; gap: 18px; align-content: start; }
+	aside h2 { font-size: 22px; letter-spacing: -0.02em; }
+	aside b { color: var(--ink); font-weight: 550; display: block; }
+	@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+	@media (max-width: 520px) { .two { grid-template-columns: 1fr; } .btn { width: 100%; } }
+</style>
+
+<script>
+	const form = document.getElementById('contact') as HTMLFormElement;
+	const status = document.getElementById('c-status')!;
+	const button = form.querySelector('button')!;
+	const fields = [...form.querySelectorAll<HTMLInputElement>('input:not([name=company]), textarea')];
+	const problem = (f: HTMLInputElement) => {
+		const v = f.value.trim();
+		if (f.required && !v) return { name: 'Enter your name', email: 'Enter your email', message: 'Write a message' }[f.name]!;
+		if (f.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'This email doesn’t look complete';
+		if (f.name === 'message' && v.length < 10) return 'Add a little more detail, at least 10 characters';
+		return '';
+	};
+	const check = (f: HTMLInputElement) => {
+		const text = problem(f);
+		const out = f.parentElement!.querySelector('em')!;
+		out.textContent = text;
+		out.id = `${f.id}-error`;
+		f.setAttribute('aria-invalid', String(!!text));
+		f.setAttribute('aria-describedby', out.id);
+		return !text;
+	};
+	fields.forEach((f) => {
+		f.addEventListener('blur', () => f.value && check(f));
+		f.addEventListener('input', () => f.getAttribute('aria-invalid') === 'true' && check(f));
+	});
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		const bad = fields.filter((f) => !check(f));
+		if (bad.length) return bad[0].focus();
+		button.disabled = true;
+		status.textContent = 'Sending…';
+		try {
+			const res = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+			const data = await res.json();
+			if (!res.ok || !data.success) throw new Error(data.message);
+			form.reset();
+			status.textContent = 'Message sent. We’ll reply by email.';
+		} catch {
+			status.textContent = 'The message didn’t go through. Please email support@nx8apps.com instead.';
+		} finally {
+			button.disabled = false;
+		}
+	});
+</script>

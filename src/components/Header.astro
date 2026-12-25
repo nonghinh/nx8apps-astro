@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { apps } from '../data/apps';
+import { DEVELOPER } from '../data/site';
+
+const here = Astro.url.pathname.replace(/\.html$/, '');
+const links = [['Docs', '/documentation', 'list'], ['Partners', '/partners', 'people'], ['Contact', '/contact', 'chat']] as const;
+const cur = (href: string) => (here === href ? 'page' : undefined);
+---
+
+<header class="site">
+	<div class="wrap">
+		<div class="bar">
+			<a class="home" href="/" aria-label="Nx8Apps home"><Logo /></a>
+			<nav aria-label="Main">
+				<div class="drop">
+					<button type="button" id="apps-btn" aria-expanded="false" aria-controls="apps-panel">
+						Apps
+						<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+					</button>
+				</div>
+				{links.map(([label, href]) => <a href={href} aria-current={cur(href)}>{label}</a>)}
+			</nav>
+			<a class="btn cta" href={DEVELOPER} target="_blank" rel="noopener">Get the apps</a>
+			<button class="burger" type="button" id="burger" aria-expanded="false" aria-controls="apps-panel" aria-label="Menu">
+				<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+			</button>
+		</div>
+		<div class="panel" id="apps-panel">
+			<ul class="cards">
+				{apps.map((a) => (
+					<li>
+						<a class:list={['card', a.key]} href={a.path} aria-current={cur(a.path)}>
+							<Image src={a.icon} alt="" width={44} height={44} densities={[1, 2]} />
+							<span><b>{a.name}</b><span>{a.short}</span></span>
+						</a>
+					</li>
+				))}
+			</ul>
+			<ul class="more">
+				{links.map(([label, href, icon]) => <li class="m"><a href={href} aria-current={cur(href)}><Icon name={icon} />{label}</a></li>)}
+				{apps.map((a) => <li class:list={['d', a.key === 'gallery' && 'pink']}><a href={a.docs}><Icon name="book" />{a.name} help center</a></li>)}
+				<li class="d ask"><a href="/contact"><Icon name="chat" />Ask us a question</a></li>
+			</ul>
+		</div>
+	</div>
+</header>
+
+<style>
+	.site { position: sticky; top: 0; z-index: 20; height: 68px; margin-bottom: -68px; }
+	/* Clear over the top of the page, frosted once it scrolls. On ::before, so the panel's own blur and position are not affected. */
+	.site::before { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / 0.84); backdrop-filter: blur(18px) saturate(1.6); opacity: 0; transition: opacity 0.2s; }
+	.site.scrolled::before, .site.open::before { opacity: 1; }
+	.site::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--line); opacity: 0; transition: opacity 0.2s; }
+	.site.scrolled::after, .site.open::after { opacity: 1; }
+	.wrap { position: relative; z-index: 1; }
+	.bar { display: flex; align-items: center; gap: 30px; height: 68px; color: var(--ink); }
+	.home { display: flex; color: var(--ink); padding: 8px 0; }
+	nav { display: flex; gap: 2px; margin-right: auto; }
+	nav > a, nav button {
+		display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 99px;
+		border: 0; background: none; font-weight: 520; font-size: 15.5px; text-decoration: none; cursor: pointer; color: var(--ink);
+	}
+	nav svg { transition: transform 0.2s var(--ease); }
+	.open nav svg { transform: rotate(180deg); }
+	nav > a[aria-current], .open nav button { background: var(--tint); }
+	@media (hover: hover) { nav > a:hover, nav button:hover { background: var(--tint); } }
+	.cta { min-height: 42px; font-size: 15px; padding: 0 20px; }
+	.burger { display: none; border: 0; background: none; width: 44px; height: 44px; margin-right: -10px; place-items: center; margin-left: auto; cursor: pointer; }
+	.panel {
+		position: absolute; left: calc(var(--gutter) + 128px); top: 76px; width: 440px; padding: 8px;
+		background: #fff; border-radius: 18px; box-shadow: 0 0 0 1px rgb(14 13 19 / 0.08), 0 24px 56px -16px rgb(14 13 19 / 0.28);
+		opacity: 0; visibility: hidden; transform: translateY(-4px) scale(0.98); transform-origin: 48px 0;
+		transition: opacity 0.16s, transform 0.22s var(--ease), visibility 0s 0.2s;
+	}
+	/* Bridges the gap, so the panel stays open while the pointer crosses it. */
+	.panel::before { content: ''; position: absolute; inset: -24px 0 auto; height: 24px; }
+	.open .panel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+	.card { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 12px; text-decoration: none; color: var(--body); }
+	.card img { border-radius: 11px; flex: none; }
+	.card b { display: block; font-weight: 550; font-size: 15.5px; color: var(--ink); }
+	.card span span { display: block; font-size: 14px; line-height: 1.45; }
+	.more { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14.5px; }
+	.more a { display: flex; align-items: center; gap: 14px; min-height: 42px; padding: 0 14px; border-radius: 10px; text-decoration: none; color: var(--ink); }
+	@media (hover: hover) { :is(.card, .more a):hover { background: var(--tint); } }
+	/* As wide as the app icons above, so all the text lines up. */
+	.more :global(svg) { flex: none; width: 44px; color: var(--accent); }
+	.more .m { display: none; }
+	@media (max-width: 860px) {
+		nav, .cta { display: none; }
+		.burger { display: grid; }
+		.panel { left: 12px; right: 12px; width: auto; top: 76px; max-height: calc(100dvh - 88px); overflow: auto; transform-origin: 100% 0; }
+		.more { font-size: 16px; }
+		.more a { min-height: 48px; }
+		.more .m { display: block; }
+		.more .ask { display: none; }
+	}
+</style>
+
+<script>
+	const site = document.querySelector<HTMLElement>('header.site')!;
+	const buttons = ['apps-btn', 'burger'].map((id) => document.getElementById(id)!);
+	const drop = site.querySelector('.drop')!;
+	const panel = document.getElementById('apps-panel')!;
+	let timer: number | undefined;
+	const edge = () => site.classList.toggle('scrolled', scrollY > 8);
+	addEventListener('scroll', edge, { passive: true });
+	edge();
+	const set = (open: boolean) => {
+		clearTimeout(timer);
+		site.classList.toggle('open', open);
+		buttons.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+	};
+	const isOpen = () => site.classList.contains('open');
+
+	// A mouse opens on hover, so its click must not close the panel again.
+	drop.addEventListener('pointerenter', (e) => (e as PointerEvent).pointerType === 'mouse' && set(true));
+	for (const el of [drop, panel]) {
+		el.addEventListener('pointerenter', () => clearTimeout(timer));
+		el.addEventListener('pointerleave', (e) => {
+			if ((e as PointerEvent).pointerType === 'mouse' && innerWidth > 860) timer = window.setTimeout(() => set(false), 180);
+		});
+	}
+	buttons.forEach((b) => b.addEventListener('click', (e) => {
+		const mouse = (e as PointerEvent).pointerType === 'mouse';
+		set(b.id === 'apps-btn' && mouse ? true : !isOpen());
+		// Opened from the keyboard: go straight to the first app.
+		if (isOpen() && (e as MouseEvent).detail === 0) requestAnimationFrame(() => panel.querySelector('a')!.focus());
+	}));
+	document.addEventListener('keydown', (e) => {
+		if (e.key !== 'Escape' || !isOpen()) return;
+		if (panel.contains(document.activeElement)) buttons.find((b) => b.offsetParent)?.focus();
+		set(false);
+	});
+	document.addEventListener('pointerdown', (e) => !site.contains(e.target as Node) && set(false));
+	site.addEventListener('focusout', (e) => e.relatedTarget && !site.contains(e.relatedTarget as Node) && set(false));
+</script>

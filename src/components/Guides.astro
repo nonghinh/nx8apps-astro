@@ -1,0 +1,17 @@
+---
+const { app } = Astro.props;
+---
+
+<ul class="guides">
+	{app.guides.map(([t, href, d]: [string, string, string]) => <li><a href={href}><b>{t}</b><span>{d}</span></a></li>)}
+</ul>
+
+<style>
+	.guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+	a { display: block; padding: 20px 22px; height: 100%; border-radius: 18px; box-shadow: 0 0 0 1px var(--line); background: #fff; text-decoration: none; transition: box-shadow 0.15s; }
+	b { display: block; font-weight: 640; color: var(--ink); }
+	span { font-size: 15px; }
+	@media (hover: hover) { a:hover { box-shadow: 0 0 0 1px var(--accent); } }
+	@media (max-width: 900px) { .guides { grid-template-columns: 1fr 1fr; } }
+	@media (max-width: 560px) { .guides { grid-template-columns: 1fr; } }
+</style>

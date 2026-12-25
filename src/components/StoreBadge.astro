@@ -1,0 +1,16 @@
+---
+// Shopify's official "Available on Shopify App Store" badge, unaltered. Rules: at least
+// 30px tall, half its height kept clear on every side, no recolour, links to the listing.
+import dark from '../assets/badges/badge-shopify-app-store-dark.svg';
+import light from '../assets/badges/badge-shopify-app-store-light.svg';
+interface Props { href: string; name: string; white?: boolean }
+const { href, name, white } = Astro.props;
+const src = white ? light : dark;
+---
+
+<a href={href} target="_blank" rel="noopener"><img src={src.src} width={Math.round((src.width / src.height) * 48)} height="48" alt={`${name}: available on the Shopify App Store`} /></a>
+
+<style>
+	a { display: inline-block; padding: 24px 24px 24px 0; }
+	img { height: 48px; width: auto; }
+</style>

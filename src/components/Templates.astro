@@ -1,0 +1,79 @@
+---
+// The ready-made menus in the app: a tilted wall that drifts with the scroll, then one at a time.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/templates/*.webp', { eager: true });
+const pic = (slug: string) => files[`../assets/templates/${slug}.webp`].default;
+const looks: [string, string, string][] = [
+	['fashion', 'Fashion', 'New in, Women and Men with image columns.'],
+	['beauty', 'Beauty', 'Skincare and makeup by category, concern and ingredient.'],
+	['home', 'Home', 'Every room as a photo card, with furniture and decor beside them.'],
+	['jewelry', 'Jewelry', 'Rings, necklaces, earrings and bracelets in quiet columns.'],
+	['grocery', 'Grocery', 'Round category photos next to a column of aisles.'],
+	['electronics', 'Electronics', 'Categories with icons down the side, on a dark theme.'],
+	['drawer-outdoor', 'Outdoor', 'A dark drawer that opens column by column.'],
+	['platform', 'Cards and sidebar', 'Photo cards with a highlighted column for gift cards and membership.'],
+];
+const wall = [
+	['beauty', 'electronics', 'home', 'platform'], ['drawer-outdoor', 'jewelry', 'grocery', 'lifestyle-dark'],
+	['fashion', 'home', 'drawer', 'beauty'], ['electronics', 'platform', 'fashion', 'grocery'],
+];
+---
+
+<section class="night" aria-labelledby="tpl-h">
+	<div class="wall" data-scroll-area aria-hidden="true">
+		<div class="tilt">{wall.map((row, i) => <div class="r" data-scroll="drift" data-by={i % 2 ? -22 : 22}>{row.map((s) => <Image src={pic(s)} alt="" widths={[480, 760]} sizes="(max-width: 700px) 60vw, 520px" />)}</div>)}</div>
+	</div>
+	<div class="wrap body">
+		<div class="head"><h2 id="tpl-h">Start from a menu that’s <em>already designed</em></h2><p class="lead">Pick one made for your kind of store and swap in your own links. Every color, font and photo can change.</p></div>
+		<menu-looks>
+			<div class="scroll"><div class="seg" role="group" aria-label="Kind of store">{looks.map(([, name], i) => <button type="button" aria-pressed={i ? 'false' : 'true'}>{name}</button>)}</div></div>
+			<div class="pics">
+				{looks.map(([slug, name, text], i) => (
+					<figure class={i ? '' : 'on'}><Image src={pic(slug)} alt={`${name} menu template`} widths={[700, 1080, 1440]} sizes="(max-width: 1100px) 92vw, 1040px" /><figcaption>{text}</figcaption></figure>
+				))}
+			</div>
+		</menu-looks>
+	</div>
+</section>
+
+<style>
+	.night { --accent: #b49bff; background: var(--night); color: #b8aed0; overflow: clip; }
+	.night h2 { color: #fff; }
+	.wall { height: clamp(300px, 42vw, 600px); overflow: hidden; perspective: 1300px; mask-image: linear-gradient(#000 45%, transparent); }
+	.tilt { width: 128%; margin-left: -14%; transform: rotateX(42deg) rotateZ(-9deg) translateY(-6%); transform-origin: 50% 0; display: grid; gap: clamp(12px, 1.6vw, 24px); }
+	.r { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.6vw, 24px); }
+	.r:nth-child(even) { margin-left: -7%; margin-right: 7%; }
+	.r :global(img) { width: 100%; aspect-ratio: 1440 / 600; object-fit: cover; object-position: 0 0; border-radius: clamp(8px, 1vw, 16px); }
+	.body { padding-block: clamp(20px, 2vw, 32px) clamp(72px, 8.6vw, 128px); }
+	menu-looks { display: grid; gap: 24px; justify-items: center; }
+	.seg { background: #251a40; box-shadow: inset 0 0 0 1px #3a2b5f; }
+	.seg button { color: #cdc4e2; }
+	.seg::before { background: #fff; }
+	.seg button[aria-pressed='true'] { color: var(--ink); }
+	.seg:not(.on) button[aria-pressed='true'] { background: #fff; }
+	.seg button[aria-pressed='false']:hover { color: #fff; }
+	.pics { display: grid; width: min(1040px, 100%); }
+	figure { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(14px) scale(0.985); transition: opacity 0.26s, transform 0.45s var(--ease), visibility 0s 0.26s; }
+	figure.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+	figure :global(img) { width: 100%; aspect-ratio: 1440 / 600; object-fit: cover; object-position: 0 0; border-radius: clamp(10px, 1.4vw, 20px); outline: 1px solid #3a2b5f; }
+	figcaption { text-align: center; margin-top: 16px; }
+	@media (max-width: 700px) {
+		.tilt { width: 220%; margin-left: -50%; }
+		/* Closer in, so the links can be read. */
+		figure :global(img) { aspect-ratio: 1.25; }
+	}
+</style>
+
+<script>
+	customElements.define('menu-looks', class extends HTMLElement {
+		connectedCallback() {
+			const buttons = this.querySelectorAll('button');
+			const pics = this.querySelectorAll('figure');
+			buttons.forEach((b, i) => b.addEventListener('click', () => {
+				buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+				pics.forEach((p, n) => p.classList.toggle('on', n === i));
+			}));
+		}
+	});
+</script>

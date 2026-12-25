@@ -1,0 +1,108 @@
+---
+// What a merchant wants from a menu, and the part of ANG Extra menu that does it.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Phone from './Phone.astro';
+import Swap from './Swap.astro';
+import men from '../assets/menu/men.webp';
+import women from '../assets/mobile/women.webp';
+import blocks from '../assets/mobile/blocks.webp';
+import us from '../assets/target/us-panel.webp';
+import fr from '../assets/target/fr-panel.webp';
+import links from '../assets/menu/toplinks.webp';
+const docs = 'https://menudocs.nx8apps.com';
+const goals = [
+	{ icon: 'bag', title: 'Sell right from the menu', text: 'Show products with photos and live prices, mark them New or Sale, and hide the ones that sell out.', href: `${docs}/quick-start`, link: 'Build your first menu' },
+	{ icon: 'phone', title: 'Guide shoppers on phones', text: 'Give phones their own tabs, search and round category photos, plus a bar of icons within thumb’s reach.', href: `${docs}/mobile-menu-design`, link: 'Design the mobile menu' },
+	{ icon: 'globe', title: 'Speak to every market', text: 'Publish one menu for the US and another for France, each with its own language and items.', href: `${docs}/create-menus-for-each-market`, link: 'Set up menus per market' },
+	{ icon: 'clock', title: 'Be ready before the sale', text: 'Give an item a start and an end date. It shows up on time and leaves when the sale is over.', href: `${docs}/schedule-the-display-of-a-menu-item`, link: 'Schedule an item' },
+	{ icon: 'chart', title: 'Learn what gets clicked', text: 'See views and clicks for every link, on desktop and phones. Move the winners up and drop the rest.', href: `${docs}/menu-analytics`, link: 'Read about statistics' },
+] as const;
+const markets = [
+	{ name: 'United States', src: us, alt: 'Mega menu in English' },
+	{ name: 'France', src: fr, alt: 'The same menu in French, with an extra Paris item' },
+];
+---
+
+<goal-picker>
+	<div class="show stage">
+		<div class="on wide"><Image src={men} alt="Menu with best sellers, prices, a -20% label and products from a collection" widths={[800, 1200, 1800, 2400]} sizes="(max-width: 900px) 150vw, 1100px" /></div>
+		<div class="ph"><Phone src={blocks} alt="Phone menu with a countdown timer and products" /><Phone src={women} alt="Phone menu with Women and Men tabs, search and round category photos" /></div>
+		<div class="mk"><Swap label="Market" items={markets} sizes="(max-width: 900px) 140vw, 1050px" /></div>
+		<div class="sale">
+			<ul aria-label="Example schedule">
+				<li class="now"><span>Black Friday <i>-50%</i></span><small>Nov 27 to Dec 1</small><b>Live</b></li>
+				<li><span>Gift guide</span><small>Dec 1 to Dec 24</small><b>Scheduled</b></li>
+				<li><span>Winter sale <i>-30%</i></span><small>Dec 26 to Jan 15</small><b>Scheduled</b></li>
+			</ul>
+		</div>
+		<div class="st"><Image src={links} alt="Top menu links with clicks and click rate, sample data" widths={[500, 800, 1126]} sizes="(max-width: 900px) 80vw, 460px" /></div>
+	</div>
+	<ul class="list goals">
+		{goals.map((g, i) => (
+			<li class={i ? '' : 'on'}>
+				<h3><button type="button" aria-expanded={i ? 'false' : 'true'} aria-controls={`goal-${i}`}><Icon name={g.icon} size={24} /><span>{g.title}</span><Icon name="plus" size={18} /></button></h3>
+				<div class="more" id={`goal-${i}`}><div><p>{g.text}</p><a class="go" href={g.href}>{g.link} <Icon name="arrow" size={18} /></a></div></div>
+			</li>
+		))}
+	</ul>
+</goal-picker>
+
+<style>
+	goal-picker { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 44px); align-items: stretch; }
+	.show { position: relative; min-height: 540px; overflow: hidden; }
+	.show > div { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateY(18px) scale(0.985); transition: opacity 0.28s, transform 0.45s var(--ease), visibility 0s 0.28s; }
+	.show > .on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+	.wide { padding: 52px 0 0 40px; }
+	.wide > :global(img) { width: 150%; max-width: none; filter: drop-shadow(0 22px 30px rgb(38 18 88 / 0.2)); }
+	.ph :global(.phone) { position: absolute; top: 44px; width: min(270px, 44%); }
+	.ph :global(.phone:first-child) { left: 51%; top: 92px; }
+	.ph :global(.phone:last-child) { left: 12%; }
+	.mk { padding: 36px 0 0 40px; }
+	.sale { display: grid; place-items: center; padding: 32px; }
+	.sale ul { display: grid; gap: 14px; width: min(500px, 100%); }
+	.sale li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: center; background: #fff; border-radius: 18px; padding: 18px 22px; box-shadow: var(--lift); }
+	.sale li:nth-child(2) { margin-inline: 28px -28px; } .sale li:nth-child(3) { margin-inline: 56px -56px; }
+	.sale span { color: var(--ink); font-weight: 660; font-size: 18px; letter-spacing: -0.015em; }
+	.sale i { font: 650 12px/1 var(--sans); color: #fff; background: #c7251f; border-radius: 5px; padding: 3px 6px; margin-left: 4px; }
+	.sale small { font-size: 14.5px; grid-column: 1; }
+	.sale b { grid-area: 1 / 2 / 3; font-size: 13px; font-weight: 600; border-radius: 99px; padding: 5px 12px; background: var(--tint); color: var(--accent-deep); }
+	.sale .now b { background: #dff6e8; color: #0b6b36; }
+	.st { display: grid; place-items: center; padding: 28px; }
+	.st > :global(img) { width: min(430px, 100%); border-radius: 18px; box-shadow: var(--lift); }
+	.list { align-self: center; }
+	.list li { border-bottom: 1px solid var(--line); }
+	.list button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 21px 4px; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; letter-spacing: inherit; color: var(--ink); transition: color 0.15s; }
+	.list button span { flex: 1; font-size: clamp(19px, 1.6vw, 22px); }
+	.list button :global(svg) { flex: none; color: var(--accent); }
+	.list button :global(svg:last-child) { color: var(--body); transition: rotate 0.3s var(--ease); }
+	.list .on button :global(svg:last-child) { rotate: 45deg; }
+	@media (hover: hover) { .list button:hover { color: var(--accent); } }
+	.more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.36s var(--ease), visibility 0s 0.36s; }
+	.on .more { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+	.more > div { overflow: hidden; padding: 0 4px 0 42px; }
+	.more .go { margin: 4px 0 16px; }
+	@media (max-width: 900px) {
+		goal-picker { grid-template-columns: 1fr; }
+		.show { min-height: 0; height: clamp(360px, 92vw, 520px); }
+		.wide, .mk { padding: 28px 0 0 22px; }
+		.wide > :global(img) { width: 210%; }
+	}
+	@media (max-width: 560px) {
+		.sale li:nth-child(n) { margin-inline: 0; } .sale { padding: 18px; } .sale li { padding: 14px 16px; }
+		.more > div { padding-left: 4px; }
+	}
+</style>
+
+<script>
+	customElements.define('goal-picker', class extends HTMLElement {
+		connectedCallback() {
+			const rows = [...this.querySelectorAll<HTMLElement>('.list li')];
+			const shows = this.querySelectorAll('.show > div');
+			rows.forEach((row, i) => row.querySelector('button')!.addEventListener('click', () => {
+				rows.forEach((r, n) => { r.classList.toggle('on', n === i); r.querySelector('button')!.setAttribute('aria-expanded', String(n === i)); });
+				shows.forEach((s, n) => s.classList.toggle('on', n === i));
+			}));
+		}
+	});
+</script>
