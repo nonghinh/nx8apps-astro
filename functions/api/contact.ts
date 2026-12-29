@@ -1,4 +1,5 @@
 // Cloudflare Pages Function for POST /api/contact. The rest of the site is static.
+import { connect } from 'cloudflare:sockets';
 import { sendContactMail, type MailEnv } from '../../src/lib/mail';
 
 const reply = (status: number, success: boolean, message: string) => Response.json({ success, message }, { status });
@@ -17,7 +18,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: M
 		return reply(400, false, 'Check your name, email and message');
 	}
 	try {
-		await sendContactMail(m, env);
+		await sendContactMail(m, env, (hostname, port) => connect({ hostname, port }, { secureTransport: 'on', allowHalfOpen: false }));
 		return reply(200, true, 'Message sent');
 	} catch (e) {
 		console.error('Contact form:', e instanceof Error ? e.message : e);

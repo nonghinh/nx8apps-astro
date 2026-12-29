@@ -38,7 +38,7 @@ npm run ratings  # refresh App Store ratings, then review the diff
 
 ## Contact form
 
-Mail goes out through the Amazon SES API. Set the variables from `.dev.vars.example` in the Pages project under Settings > Variables and secrets, with the two AWS keys as secrets, then deploy again. The key needs the `ses:SendEmail` permission. SMTP is no longer supported.
+Mail goes out through Amazon SES over SMTP, port 465. Set the variables from `.dev.vars.example` in the Pages project under Settings > Variables and secrets, with the login as secrets, then deploy again. The login is the SMTP user name and password from the SES console, not an AWS API key. `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are read when the `SMTP_*` pair is missing, because the live project keeps the SMTP login under those names.
 
 `npm run dev` doesn't run the function. To try the form locally, copy `.dev.vars.example` to `.dev.vars`, then:
 

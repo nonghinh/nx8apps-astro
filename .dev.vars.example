@@ -1,7 +1,8 @@
-# Contact form, sent through the Amazon SES API. Same names as the previous site.
-AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
+# Contact form, sent through Amazon SES over SMTP (port 465).
+# The login is the SMTP user name and password from the SES console, not an AWS API key.
+SMTP_HOST=email-smtp.us-east-1.amazonaws.com
+SMTP_USERNAME=
+SMTP_PASSWORD=
 FROM_EMAIL=
 FROM_NAME=Nx8Apps Contact Form
 TO_EMAIL=
