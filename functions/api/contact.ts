@@ -1,12 +1,10 @@
-import type { APIRoute } from 'astro';
-import { sendContactMail } from '../../lib/mail';
-
-export const prerender = false;
+// Cloudflare Pages Function for POST /api/contact. The rest of the site is static.
+import { sendContactMail, type MailEnv } from '../../src/lib/mail';
 
 const reply = (status: number, success: boolean, message: string) => Response.json({ success, message }, { status });
 
-export const POST: APIRoute = async ({ request }) => {
-	const body = await request.json().catch(() => null);
+export const onRequestPost = async ({ request, env }: { request: Request; env: MailEnv }) => {
+	const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
 	if (!body || typeof body !== 'object') return reply(400, false, 'Invalid request');
 
 	const one = (k: string, max: number) => String(body[k] ?? '').trim().slice(0, max);
@@ -19,7 +17,7 @@ export const POST: APIRoute = async ({ request }) => {
 		return reply(400, false, 'Check your name, email and message');
 	}
 	try {
-		await sendContactMail(m);
+		await sendContactMail(m, env);
 		return reply(200, true, 'Message sent');
 	} catch (e) {
 		console.error('Contact form:', e instanceof Error ? e.message : e);

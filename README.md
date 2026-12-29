@@ -1,12 +1,12 @@
 # nx8apps.com
 
-Website for Nx8Apps and its two Shopify apps. Astro, static pages, hosted on Vercel. Only `/api/contact` runs on the server.
+Website for Nx8Apps and its two Shopify apps. Astro, static pages, hosted on Cloudflare Pages (build command `npm run build`, output `dist`). Only `/api/contact` runs on the server, as the Pages Function in `functions/api/contact.ts`.
 
 ```sh
 npm install
 npm run dev      # http://localhost:4321
 npm run check    # types
-npm run build    # output in .vercel/output
+npm run build    # output in dist
 npm run ratings  # refresh App Store ratings, then review the diff
 ```
 
@@ -38,4 +38,10 @@ npm run ratings  # refresh App Store ratings, then review the diff
 
 ## Contact form
 
-Copy `.env.example` to `.env` to send mail locally. The variable names are the same as on the previous site.
+Mail goes out through the Amazon SES API. Set the variables from `.dev.vars.example` in the Pages project under Settings > Variables and secrets, with the two AWS keys as secrets, then deploy again. The key needs the `ses:SendEmail` permission. SMTP is no longer supported.
+
+`npm run dev` doesn't run the function. To try the form locally, copy `.dev.vars.example` to `.dev.vars`, then:
+
+```sh
+npm run build && npx wrangler pages dev dist
+```

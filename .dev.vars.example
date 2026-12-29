@@ -1,0 +1,7 @@
+# Contact form, sent through the Amazon SES API. Same names as the previous site.
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+FROM_EMAIL=
+FROM_NAME=Nx8Apps Contact Form
+TO_EMAIL=
